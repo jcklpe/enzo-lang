@@ -19,12 +19,93 @@ from src.error_handling import InterpolationParseError, ReturnSignal, EnzoParseE
 from src.error_messaging import format_parse_error, error_message_unterminated_interpolation, error_message_included_file_not_found, error_message_generic
 from src.color_helpers import color_error, color_code
 
+# Prompt toolkit for syntax highlighting
+from prompt_toolkit import PromptSession
+from prompt_toolkit.lexers import PygmentsLexer
+from prompt_toolkit.styles import Style
+from src.enzo_lexer import EnzoLexer
+
 
 
 DISABLE_COLOR = not sys.stdout.isatty() or os.environ.get("NO_COLOR") == "1"
 
+# Enzo REPL syntax highlighting style (based on enzo-vscode theme)
+ENZO_STYLE = Style.from_dict({
+    # Prompt styling - subtle gray
+    'prompt': '#a0a0a0',
+    
+    # Keywords - control flow (pinkish-red)
+    'pygments.keyword': '#c85e7c bold',
+    'pygments.keyword.declaration': '#e86f7a',  # param, Blueprint
+    'pygments.keyword.reserved': '#1290bf',  # Function parens
+
+    # Built-in variants (orange for True/False)
+    'pygments.name.builtin': '#fd8b19',
+
+    # Type names (blue for Number, Text, List, Function)
+    'pygments.name.class': '#5379c1',
+
+    # Function names (blue) - noinherit to prevent pygments.name override
+    'pygments.name.function': 'noinherit #1290bf',
+
+    # Numbers - YELLOW
+    'pygments.literal.number': '#fdcc59',
+    'pygments.literal.number.integer': '#fdcc59',
+    'pygments.literal.number.float': '#fdcc59',
+    'pygments.number': '#fdcc59',
+    'pygments.number.integer': '#fdcc59',
+    'pygments.number.float': '#fdcc59',
+
+    # Strings - GREEN
+    'pygments.string': '#8fc13e',
+    'pygments.string.escape': '#6a9955',  # Darker green for escapes
+    'pygments.literal.string': '#8fc13e',
+    'pygments.literal.string.escape': '#6a9955',
+
+    # Comments (gray)
+    'pygments.comment': '#797379',
+    'pygments.comment.single': '#797379',
+    'pygments.comment.multiline': '#797379',
+    'pygments.comment.special': '#797379',  # Test markers
+
+    # Variables ($x) - red
+    'pygments.name.variable': '#dd464c',
+
+    # Variable references (@x) - cyan/teal
+    'pygments.name.decorator': '#00a3a4',
+
+    # Operators - NEUTRAL (light gray)
+    'pygments.operator': '#b9b5b8',
+    'pygments.operator.word': '#1290bf',  # Function parens
+
+    # Punctuation - NEUTRAL (light gray)
+    'pygments.punctuation': '#b9b5b8',
+
+    # Regular identifiers (light gray)
+    'pygments.name': '#b9b5b8',
+
+    # Text tokens
+    'pygments.text': '',
+    'pygments.text.whitespace': '',
+})
+
 def say(val):
     print(val)
+
+def format_output_value(val):
+    """Format output values with syntax highlighting colors"""
+    if DISABLE_COLOR:
+        return str(val)
+
+    # Numbers - yellow
+    if isinstance(val, (int, float)):
+        return f"\033[38;2;253;204;89m{val}\033[0m"  # #fdcc59
+    # Strings - green
+    elif isinstance(val, str):
+        return f"\033[38;2;143;193;62m{val}\033[0m"  # #8fc13e
+    # Everything else - default
+    else:
+        return str(val)
 
 # All references to Enzo's 'number' atom are now 'number atom' or 'number_atom' in comments and user-facing messages.
 def print_enzo_error(msg, color="red"):
@@ -40,16 +121,23 @@ def print_enzo_error(msg, color="red"):
         for i, line in enumerate(lines[1:]):
             print(color_code(line.rstrip()))
 
-def read_statement(stdin, interactive):
+def read_statement(stdin, interactive, session=None):
     buffer = []
     paren_depth = 0
     brace_depth = 0
     bracket_depth = 0
     while True:
         if interactive:
-            prompt = "enzo> " if not buffer else "...   "
+            # Use styled prompts for prompt_toolkit
+            if session:
+                prompt = [('class:prompt', 'enzo> ')] if not buffer else [('class:prompt', '...   ')]
+            else:
+                prompt = "enzo> " if not buffer else "...   "
             try:
-                line = input(prompt)
+                if session:
+                    line = session.prompt(prompt)
+                else:
+                    line = input(prompt)
             except EOFError:
                 break
         else:
@@ -363,12 +451,20 @@ def main():
 
     if interactive:
         print("enzo repl — ctrl-D to exit")
+        # Create a prompt session with syntax highlighting
+        session = PromptSession(
+            lexer=PygmentsLexer(EnzoLexer),
+            style=ENZO_STYLE,
+            enable_history_search=True,
+        )
+    else:
+        session = None
 
     # Process all input, line by line
     while True:
         stmt = None
         try:
-            stmt = read_statement(sys.stdin, interactive)
+            stmt = read_statement(sys.stdin, interactive, session)
         except (EOFError, KeyboardInterrupt):
             break
 
@@ -402,14 +498,14 @@ def main():
                         if isinstance(val, (list, dict, Table)):
                             print(format_val(val))
                         else:
-                            print(val)
+                            print(format_output_value(val))
             else:
                 # Don't print None values
                 if result is not None:
                     if isinstance(result, (list, dict, Table)):
                         print(format_val(result))
                     else:
-                        print(result)
+                        print(format_output_value(result))
         except InterpolationParseError:
             print(color_error(error_message_unterminated_interpolation()))
             print(color_code("    " + line))

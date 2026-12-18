@@ -1,0 +1,300 @@
+//# Concurrency Pipelines
+// Design sketch: the examples describe proposed behavior, not verified interpreter support.
+// Enzo supports explicit, structured concurrency.
+// Both these Function atoms will be start concurrently. The expression completes only after BOTH jobs finish. The result is a List containing the result of each job.
+(5 + 5), with (3 * 3); // Result: `[10, 9]`
+// Completion order is nondeterministic. Result indexing is deterministic, and in clause order, so if the second job completes first it still occupies the second position in the List.
+
+// Named Function atoms work the same way
+adder(5, 5), with subtractor(20, 15); // Result: `[10, 5]`
+
+// The List output by the concurrency pipeline clauses can then be utilized via normal pipeline structures using the `then` and`$this` pipeline operators
+adder(5, 5), with subtractor(20, 15) then ("First result: <$this.1> and second result: <$this.2>."); // Result: "First result: 10 and second result: 5."
+
+// Concurrent jobs operated on copied values (Enzo is always copy-by-value by default). The List produced by a concurrency clause has to be explictly bound to a keyname in order to persist.
+adder(5, 5), with subtractor(20, 15) then $this :> $result;
+// Without rebinding, the value would simply flow through and be discarded.
+
+// Concurreny and global side effects model
+//Concurrent jobs operate on copied values, and these values are copied at spawn time. This prevents “read” races on ordinary variables during concurrent evaluation.
+$x: 5;
+$y: 10;
+($x + 10 :> $x), with ($y + $x :> $y); // Result: [15, 15]
+// You'll notice that within the Function atoms there is a rebind operation to mutate the global scope variables. But while the second clause includes both $y and $x there is no potential "read" race condition here due to the copy by value at spawn.
+
+// While copy-by-value at spawn prevents read races, it does not prevent "write" races. If two concurrent jobs rebind the same global variable, the final global value depends on which job writes last (completion order is nondeterministic).
+$x: 5;
+($x + 10 :> $x), with ($x + 20 :> $x); // Result: [15, 25]
+// The *result list* is deterministic (clause order): left result is 15, right result is 25.
+// But the *final global value of $x* is nondeterministic:
+    // If the left job writes last, final $x is 15.
+    // If the right job writes last, final $x is 25.
+    // This is a write race on a global variable.
+
+// Shared mutable state can still exist through references (`@`). If multiple jobs read/write the same reference, their operations may interleave and the final state can vary run-to-run.
+$count: 0;
+(
+    $r: @count;
+    $r + 1 :> $r;
+    return($r);
+), with (
+    $r: @count;
+    $r + 1 :> $r;
+    return($r);
+);
+// Possible final values of `$count`:
+// - 1
+// - 2
+// Explanation:
+// Both jobs are mutating the same referenced storage via `$r`.
+// Copy-by-value at spawn time does not protect referenced state.
+// To avoid races:
+// - do not share writable references across concurrent jobs
+// - or ensure only one job writes to a given reference
+
+// No values returned by Function atoms
+// Multiline Function atoms do not have to have a return value. Therefore multiline Functions atoms or named Functions defined without a return can result in empty or partial outputs.
+$z: 5;
+$p: 10;
+(
+    $z + 10 :> $z
+), with (
+    $p + $z :> $p;
+    return($p);
+); // Result: [ , 15]
+// Concurrency results preserve clause positions. If a job returns no value, its slot is Empty.
+
+//## Stream mode (async/await/progressive results)
+// By default, concurrent jobs are joined and collected only after all jobs finish. Stream mode makes intermediate completion observable.
+adder(5, 5), with subtractor(20, 15) stream $this;
+// `(a), with (b) stream $this` immediately produces a result List that fills in over time as each job completes.
+// Unfinished slots contain `Status.Pending`.
+// Finished slots are filled in clause order.
+
+( slow() ), with ( fast() ) stream $this :> $result;
+// Initially: [Status.Pending, Status.Pending]
+// Then:      [Status.Pending, 14]
+// Finally:   [11, 14]
+
+// Stream results are still copied values, not implicit state. They must be explicitly rebound (`:>`) if they are meant to persist. The stream result List is read-only while streaming. User code may read slots, but cannot write into them. Only the runtime fills slots when jobs complete.
+// This design prevents:
+// - user code overwriting concurrent results
+// - multiple jobs racing to write into the same slot
+// State changes remain explicit and predictable.
+
+// Stream can also be used with a single pipeline task which is basically an async/background task:
+(100 * 100 * 100) stream $this :> $result; // Result: [1,000,000] this creates a non blocking task, similar to async
+// NOTE: perhaps in the future should come up with a way for single jobs to return non List values, but will need to figure out how to deal with intermediate values like Status.Pending that are a different type than the value.
+
+//## Concurrent batch loop jobs (coforall)
+// You can run a bunch of concurrent jobs via the `each with` clause:
+[1, 2, 3] each with ($this + 1) // Result: [2, 3, 4]
+
+// You can also use it to run a bunch of parallel jobs with side effects:
+["Matthew", "Mark", "Luke", "John"] each with print($this); // Result: [ , , ] and prints each of the names concurrently
+
+//# Watchers and Waiters
+// You can set a non-blocking watcher to register reactions whenever a variable updates.
+(5 + 4), with ( 3 * 3) then $this :> $result
+(5 + 4), with ( 3 * 3) stream $this :> $streamed-result
+
+Watch $result then print("Result is: <$this>."); // Watcher fires once all concurrent jobs complete then prints the results.
+Watch $streamed-result then print("Streamed results are: <$this>"); // Watcher fires each time `$streamed-result` updates values.
+
+// Rebinding through a @reference (:> to a reference) counts as updating the underlying storage, and triggers watchers on any variables bound to that storage.
+// Watchers can not act on a variable that they watch because this would create an infinite loop.
+
+// Watchers can add conditional logic via watch guards:
+Watch $goblin.health when $this is less than 10 then print("Agh! I'm dying!");
+
+// Multiple variables can be watched
+// Watch both variables for updates and fire whenever there is an update (union trigger)
+Watch $a, $b then (
+    If $this has $a print("a updated: <$this.a>");
+    If $this has $b print("b updated: <$this.b>");
+); // this updates whenever either $a or $b updates.
+
+// Watch both variables and only fire when both have updated (barrier trigger)
+Watch $result1, $result2 on all then ("The sum of result1 and result2 is: <$this.result1 + $this.result2>."); // this only fires once both results fire
+
+// Watchers can also be rate limited via throttling
+Watch $r once per 16ms then render($this);
+
+//Watchers can also be debounced
+Watch $query when quiet for 200ms then search($this);
+
+// Watchers can also be unset via two methods
+// From within the watcher with `end-watcher;`
+Watch $goblin.health then (
+    If $this is 0, (
+        print("The goblin is dead.");
+        end-watcher;
+    );
+
+    print("Goblin health is now: <$this>.");
+);
+
+// and externally via `Unwatch`
+Unwatch $goblin.health;
+// this removes all watchers watching $goblin.health. If we need to be more selective then a syntax with naming watchers like `Watch $goblin.health as $health then (...);` might make sense. Or perhaps `$health: Watch $goblin.health then (...);` but I would probably need to better define how assigning pipelines to variable names would work for the second one.
+
+//## Wait (await)
+// You can also register a blocking waiter to do pretty much the same things as watchers
+(5 + 4), with ( 3 * 3) then $this :> $result
+(5 + 4), with ( 3 * 3) stream $this :> $streamed-result
+
+Wait $result then print("Result is: <$this>."); // Waiter blocks until $result is returned
+Wait $streamed-result then print("Streamed results are: <$this>"); // Waiter blocks until all jobs complete $streamed-result and there are no Status.Pending
+
+//## Locks
+// Locking provides mutual exclusion for code that reads/writes shared referenced storage (created via @). It is an opt-in tool to prevent races when multiple concurrent jobs might touch the same referenced cell.
+$count: 0;
+(
+    Lock @count, (
+        $count + 1 :> $count;
+    );
+), with (
+    Lock @count, (
+        $count + 1 :> $count;
+    );
+); // With the lock, final $count is deterministically 2.
+
+//Multiple locks can be aquired at once:
+Lock @player, @enemy, (
+    [...etc...]
+);
+
+// Locks can be nested
+Lock @player, (
+    Lock @enemy, (
+        [...etc...]
+    );
+);
+//Nested Locks rely on lock-set extension. This means a job may request additional locks while already holding others. The runtime ensures the job never waits while holding only a partial set of required locks, preventing deadlock automatically.
+
+// Locking rules
+// 1. Only one job may hold a given lock at a time.
+// 2. Locks are reentrant: if a job locks something it already holds, it continues without blocking.
+// 3. A job never waits while holding only part of the locks it needs.
+//     - If code inside a Lock requests additional locks, the runtime treats this as a lock-set extension.
+//     - The job proceeds only when it can safely hold the full required lock set together; otherwise it releases and retries.
+//     - This prevents deadlocks even when jobs request locks in different orders.
+//     - Lock acquisition may therefore be nondeterministic.
+// 4. `Wait` is not allowed inside a `Lock` block.
+// 5. Locks are released automatically when the Lock body finishes, even if it errors.
+// 6. When multiple locks must be acquired, the runtime chooses a safe internal order to avoid deadlock. This order is not specified, observable, or controllable by user code.
+
+// locking prevents race conditions, but it doesn't prevent stuff like starvation, or unfair scheduling. Those are runtime implementation issues really though. Consider perhaps some kind of future "fair lock" or "queue" for fairness.
+
+// Versus: `with` but only one wins
+// Also if you want to run several concurrent tasks but have them race, and only use the value from the job that finishes first consider using `versus`
+slow-add(5 + 5), versus fast-add(6 + 6); // Result: 12
+// or perhaps versus will return all but ranks them by when they were returned versus, while `with` operates on clause order:
+slow-add(5 + 5), versus fast-add(6 + 6); // Result: [12, 10]
+// could be important to maintain the relationship between clause order and the value idk, this is more speculative. Could instead have labeled results like: [[2, 12], [1, 10]], or perhaps [$second: 12, $first: 10]?
+// or could do just a single result and then if you want all results use a report keyword like so: `slow(), versus fast() report $this;` returns [$winner-index: 2, $value: 12, $all: [Pending, 12]]
+
+// SCRATCH NOTES
+// Passing values between jobs (channels)
+$x: 1;
+$y: 3;
+(
+    $x + 1 :> $x;
+    ($x * 2) stream $this :> $modded-x; // this sets up a streamed updating value
+    Wait $modded-y then print($modded-y);
+
+), with
+(
+    Watch $modded-x, (
+        ($y / $modded-x) stream $this :> $modded-y;
+    );
+);
+
+// apparently channels need pull stuff and the stream and watch isn't enough so there has to be some kind queue thing? IDK but potentially could fix that with an alternative to stream called `queue-into` that doesn't just show the latest streamed value, but also has a history first in, first out queue.
+// Passing values between concurrent jobs (queued stream channel)
+// queue-into means: append each emitted value into the target list.
+
+$x: 1;
+$y: 3;
+$modded-x: [];
+$modded-y: [];
+
+// Job A: produce updates into $modded-x
+(
+    $x + 1 :> $x;
+    ($x * 2) queue-into $this :> $modded-x;
+), with
+
+// Job B: whenever a new x arrives, produce an update into $modded-y
+(
+    Watch new from $modded-x then (
+        ($y / $this) queue-into $this :> $modded-y;
+    );
+);
+
+//# Async/await design-space audit (nine axes)
+// Reference: "The Design Space of Async/Await", Brown CEL — https://cel.cs.brown.edu/blog/design-space-async-await/
+// The paper factors async/await into nine decision axes across three lifecycle phases (start, end, cancellation).
+// Running Enzo through them below: where Enzo already commits, and where this file is still hand-waving.
+//
+// META: Enzo does not color functions. `adder(5, 5)` is just a call. Concurrency lives at the call site
+// (`with`, `stream`, `versus`, `each with`) or in a wait construct (`Wait`, `Watch`), never in a signature.
+// So the paper's axes describe a *job's* lifecycle here, but "async" never infects a function's type.
+// Enzo also surfaces the not-ready state as a first-class value (`Status.Pending`) instead of an opaque handle.
+
+//## Start of life
+//### 1. Eagerness -> eager
+// `with`/`stream` spawn and start immediately (values are copied "at spawn time", see above). A lazy,
+// inert-until-awaited task would fight Enzo's "the operator does the thing" directness. A lazy opt-in could
+// come later, but eager is the honest default.
+
+//### 2. Suspension -> dynamic
+// `Wait $x` only blocks if $x isn't ready; if it is already resolved it returns now. Enzo waits on a value's
+// readiness, not a syntactic await that always suspends. Value-first, so dynamic.
+
+//## End of life
+//### 3. Extent -> structured
+// `(a), with (b)` joins at the clause; jobs don't outlive it. The open case is the single-job background task:
+(big-compute()) stream $this :> $result;
+// Enzo-consistent answer: its lifetime is tied to the binding/scope of $result. When that scope ends, the task
+// resolves or is cancelled, never orphaned. No detached/indefinite tasks by default (that breaks "explicit and predictable").
+
+//### 4. Reference strength -> follow the binding
+// This file already says an unbound streamed result "would simply flow through and be discarded." So a background
+// task is held strongly only while something binds its result; unbound, it is discardable.
+// Task lifetime = result-binding lifetime. That is a clean, distinctly-Enzo answer to an axis most languages bury in GC rules.
+
+//### 5. Destruction -> awaited or cancelled, chosen explicitly
+// Structured jobs are awaited (joined) at the clause. A background task bound to a scope is cooperatively cancelled
+// at scope exit UNLESS you explicitly `Wait` it. `Wait` = "I choose to await"; doing nothing = "cancel when my scope ends".
+
+//### 6. Propagation -> the open fork (contain vs propagate)
+// If a job in `(a), with (b)` errors, does it (contain) land as a value in that slot, the way a no-return job
+// leaves an empty slot ([ , 15]), or (propagate) cancel the sibling and reraise out of the clause?
+// Enzo's value-first instinct says CONTAIN: a Status.Error in the slot, results stay clause-ordered, no hidden control-flow jump.
+// Structured-concurrency safety says PROPAGATE + cancel siblings.
+// Proposal: default contain; opt-in strict form for "if any sibling fails, cancel the rest and surface it".
+adder(5, 5), with might-fail();   // Result: [10, Status.Error]   (contained, default)
+adder(5, 5), with! might-fail();  // sibling cancelled, error surfaced from the clause (strict, opt-in `with!`)
+// This is the single most interesting decision the paper forces on Enzo.
+
+//## Cancellation (Enzo's thinnest area today, so the axes pay off most here)
+//### 7. Awareness -> cooperative and explicit
+// No cancellation in this file yet, but `versus` already implies it (losers MUST be cancelled) and
+// `end-watcher`/`Unwatch` are the reactive analog. Propose a `Cancel $task` / `Cancel @ref` keyword that mirrors
+// `Unwatch`, plus a way for a job to register cleanup the way a watcher can `end-watcher`. Cooperative, not a forced kill.
+
+//### 8. Direction -> down the structured tree
+// Cancelling a `with` clause cancels its jobs; `versus` cancels the losers when a winner resolves. Enzo's structure
+// gives a clean parent -> children flow for free. (A child *error* flowing upward is just axis 6.)
+
+//### 9. Persistence -> persistent
+// Cancelled means done; no zombie resumption. Simpler mental model, and it matches Enzo's predictability.
+
+//## Takeaway
+// Enzo already answers the START axes crisply (eager, structured, Status.Pending as a visible value), and
+// "binding follows lifetime" is a self-consistent answer to extent + reference strength that most languages bury in GC magic.
+// Where the paper earns its keep is the two things this file currently glosses:
+//   - error propagation in `with` (contain-as-value vs propagate-and-cancel), and
+//   - a real cancellation model (a `Cancel` that rhymes with `Unwatch`; downward direction; persistent).
+// Both are places where Enzo's two instincts, "make state a legible value" and "keep it explicit", give a distinctive answer.

@@ -1,53 +1,31 @@
 #!/usr/bin/env python3
-import subprocess
 import difflib
-import os
-import sys
 import re
-import pathlib
-import ast
+import subprocess
+import sys
+from itertools import zip_longest
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+from src.color_helpers import color_actual_header, color_error, color_expected_header, color_info
 
 # Use these for diff output instead of '+' and '-'
 EXPECTED_MARK = '✔'
 ACTUAL_MARK = '✖'
 
-# Adjust path if run from project root, so 'src' is on the import path
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-SRC_PATH = os.path.join(SCRIPT_DIR, "src")
-if SRC_PATH not in sys.path:
-    sys.path.insert(0, SRC_PATH)
-
-try:
-    from color_helpers import (
-        color_error,
-        color_info,
-        color_diff,
-        color_actual_header,
-        color_expected_header,
-        color_block_title,
-        color_red,
-    )
-except ImportError:
-    from src.color_helpers import (
-        color_error,
-        color_info,
-        color_diff,
-        color_actual_header,
-        color_expected_header,
-        color_block_title,
-        color_red,
-    )
+SCRIPT_DIR = Path(__file__).resolve().parent
+TEST_DIR = SCRIPT_DIR / "tests"
 
 # Block delimiter for titles
 DELIM_RE = re.compile(r'^//= *(.*)$', re.MULTILINE)
 
 def split_blocks(text):
-    #Returns a list of (title, block_lines_list)
     matches = list(DELIM_RE.finditer(text))
     if not matches:
         # Fallback: no block delimiters found, return the whole file as one unnamed block
-        return [("", text.splitlines())]
-    blocks = []
+        return [(None, text.splitlines())]
+    preamble = text[:matches[0].start()]
+    blocks = [(None, preamble.splitlines())] if preamble.strip() else []
     for i, match in enumerate(matches):
         start = match.end()
         end = matches[i+1].start() if i+1 < len(matches) else len(text)
@@ -88,172 +66,141 @@ def normalize_block_lines(lines):
         lines.pop()
     return lines
 
-def regenerate_combined_files():
-    #Regenerate combined-tests.enzo and combined-tests.golden.enzo from individual modules
-    # Module order (can be customized as needed)
-    modules = [
-
-            "vars",
-            "lists-indexing",
-            "math",
-            "lists-mapping",
-            "text",
-            "functions",
-            "pipeline",
-            "copy-and-reference",
-            "blueprints",
-            "destructuring",
-            "conditional-flow",
-            "complex-computed-index",
-            "loops",
-            "list-interpolation",
-            "conditional-shadowing",
-            "conditional-assignment",
-            "anon-function-refs",
-            "IIFE",
-            "recursion",
-            "method-references",
-            "block-comment",
-            "misc"
+COMBINED_MODULES = (
+    "vars",
+    "lists-indexing",
+    "math",
+    "lists-mapping",
+    "text",
+    "functions",
+    "pipeline",
+    "copy-and-reference",
+    "blueprints",
+    "destructuring",
+    "conditional-flow",
+    "complex-computed-index",
+    "loops",
+    "list-interpolation",
+    "conditional-shadowing",
+    "conditional-assignment",
+    "anon-function-refs",
+    "IIFE",
+    "recursion",
+    "method-references",
+    "block-comment",
+    "misc",
+)
 
 
-
-
-
-    ]
-
-    test_modules_dir = os.path.join(SCRIPT_DIR, "tests", "test-modules")
-    golden_files_dir = os.path.join(SCRIPT_DIR, "tests", "golden-files")
-
-    # Combine test modules
-    combined_test_content = []
-    for module in modules:
-        test_file = os.path.join(test_modules_dir, f"{module}.enzo")
-        if os.path.exists(test_file):
-            with open(test_file, 'r') as f:
-                content = normalize_output(f.read())
-                combined_test_content.append(content.rstrip())
-
-    # Combine golden files
-    combined_golden_content = []
-    for module in modules:
-        golden_file = os.path.join(golden_files_dir, f"{module}.golden.enzo")
-        if os.path.exists(golden_file):
-            with open(golden_file, 'r') as f:
-                content = normalize_output(f.read())
-                combined_golden_content.append(content.rstrip())
-
-    # Write combined test file
-    combined_test_file = os.path.join(SCRIPT_DIR, "tests", "combined-tests.enzo")
-    with open(combined_test_file, 'w') as f:
-        f.write('\n\n'.join(combined_test_content) + '\n')
-
-    # Write combined golden file
-    combined_golden_file = os.path.join(SCRIPT_DIR, "tests", "combined-tests.golden.enzo")
-    with open(combined_golden_file, 'w') as f:
-        f.write('\n\n'.join(combined_golden_content) + '\n')
-
-def main():
-    if len(sys.argv) > 1 and sys.argv[1] in {"-h", "--help"}:
-        print("Usage: ./run-tests.py [module_name]")
-        sys.exit(1)
-
-    module = sys.argv[1] if len(sys.argv) > 1 else None
-
-    # Regenerate combined files if running the full suite
-    if not module:
-        regenerate_combined_files()
-
-    test_file = f"tests/test-modules/{module}.enzo" if module else "tests/combined-tests.enzo"
-    golden_file = f"tests/golden-files/{module}.golden.enzo" if module else "tests/combined-tests.golden.enzo"
-
-    if not os.path.exists(test_file):
-        print(color_error(f"❗ Test file not found: {test_file}"))
-        sys.exit(1)
-    if not os.path.exists(golden_file):
-        print(color_error(f"❗ Golden file not found: {golden_file}"))
-        sys.exit(1)
-
-    proc = subprocess.run(
-        ["poetry", "run", "enzo", test_file],
-        capture_output=True,
-        text=True
+def module_paths(module):
+    return (
+        TEST_DIR / "test-modules" / f"{module}.enzo",
+        TEST_DIR / "golden-files" / f"{module}.golden.enzo",
     )
 
-    actual = normalize_output(proc.stdout)
-    with open(golden_file) as f:
-        expected = normalize_output(f.read())
-    print()
 
-    # Split into blocks by //= for robust comparison
-    actual_blocks = split_blocks(actual)
-    expected_blocks = split_blocks(expected)
-    num_blocks = min(len(actual_blocks), len(expected_blocks))
+def combine_files(paths):
+    return "\n\n".join(normalize_output(path.read_text()).rstrip() for path in paths) + "\n"
 
-    # First pass: count failures without printing diff details
-    fail_count = 0
-    for i in range(num_blocks):
-        title, exp_lines = expected_blocks[i]
-        _, act_lines = actual_blocks[i]
-        # Normalize each block's lines before comparing
-        exp_lines_norm = normalize_block_lines(exp_lines)
-        act_lines_norm = normalize_block_lines(act_lines)
-        if exp_lines_norm != act_lines_norm:
-            fail_count += 1
 
-    # If all blocks pass, exit successfully (even if raw file comparison might differ)
-    if fail_count == 0:
-        print(color_info(f"✅ {test_file} matches golden file."))
-        sys.exit(0)
+def compare_output(test_file, expected, label):
+    proc = subprocess.run(
+        ["poetry", "run", "enzo", str(test_file)],
+        cwd=SCRIPT_DIR,
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode:
+        print(color_error(f"❌ {label}: Enzo exited with status {proc.returncode}."))
+        if proc.stderr:
+            print(proc.stderr.rstrip(), file=sys.stderr)
+        return False
 
-    # If we have failures, show detailed diff
-    print(color_error(f"❌ {test_file} does NOT match golden file.\n"))
+    actual_blocks = split_blocks(normalize_output(proc.stdout))
+    expected_blocks = split_blocks(normalize_output(expected))
+    failures = []
+    for expected_block, actual_block in zip_longest(expected_blocks, actual_blocks):
+        expected_lines = display_block(expected_block)
+        actual_lines = display_block(actual_block)
+        if expected_lines != actual_lines:
+            failures.append((expected_lines, actual_lines))
 
-    # Print diff header only once at top
-    print(color_expected_header('✔ correct expected outcome'))
-    print(color_actual_header('✖ failing actual outcome'))
+    if not failures:
+        print(color_info(f"✅ {label} matches golden file."))
+        return True
 
-    # Second pass: show detailed diffs for failing blocks
-    for i in range(num_blocks):
-        title, exp_lines = expected_blocks[i]
-        _, act_lines = actual_blocks[i]
-        # Normalize each block's lines before comparing
-        exp_lines_norm = normalize_block_lines(exp_lines)
-        act_lines_norm = normalize_block_lines(act_lines)
-        if exp_lines_norm != act_lines_norm:
-            print()
-            print(color_block_title(f"//= {title}"))
-            diff = difflib.unified_diff(
-                exp_lines_norm,
-                act_lines_norm,
-                fromfile="actual",
-                tofile="expected",
-                lineterm=""
-            )
-            for line in diff:
-                # Swap -/+ for ✔/✖ for output and coloring
-                if line.lstrip('-+ ').startswith(f"//= {title}"):
-                    continue
-                if line.startswith('---') or line.startswith('+++'):
-                    continue
-                if line.startswith('+'):
-                    line = ACTUAL_MARK + line[1:]
-                    print(color_diff_symbol_line(line))
-                elif "Syntax error:" in line or "Expected one of:" in line:
-                    print(color_red(line))
-                elif line.startswith('-'):
-                    line = EXPECTED_MARK + line[1:]
-                    print(color_diff_symbol_line(line))
-                elif line.startswith('@@'):
-                    print(color_diff(line))
-                else:
-                    print(line)
-    print("\n==================== TEST SUMMARY ====================")
-    print(f"Failing test blocks: {fail_count} / {num_blocks}")
-    if fail_count == 0:
-        print(color_info("All test blocks passed!"))
-    else:
-        print(color_error(f"{fail_count} test blocks failed."))
+    print(color_error(f"❌ {label} does NOT match golden file."))
+    print(color_expected_header("✔ correct expected outcome"))
+    print(color_actual_header("✖ failing actual outcome"))
+    if len(actual_blocks) != len(expected_blocks):
+        print(f"Expected {len(expected_blocks)} blocks, got {len(actual_blocks)}.")
+
+    for expected_lines, actual_lines in failures:
+        print()
+        diff = difflib.unified_diff(expected_lines, actual_lines, lineterm="")
+        for line in list(diff)[2:]:
+            if line.startswith("+"):
+                print(color_diff_symbol_line(ACTUAL_MARK + line[1:]))
+            elif line.startswith("-"):
+                print(color_diff_symbol_line(EXPECTED_MARK + line[1:]))
+            else:
+                print(color_diff_symbol_line(line))
+    print(f"Failing test blocks: {len(failures)} / {max(len(expected_blocks), len(actual_blocks))}")
+    return False
+
+
+def display_block(block):
+    if block is None:
+        return []
+    title, lines = block
+    lines = normalize_block_lines(lines)
+    if title is not None:
+        return [f"//= {title}", *lines]
+    return lines
+
+
+def run_module(module):
+    test_file, golden_file = module_paths(module)
+    if not test_file.is_file():
+        raise FileNotFoundError(f"Test file not found: {test_file}")
+    return compare_output(test_file, golden_file.read_text(), f"tests/test-modules/{test_file.name}")
+
+
+def run_combined_suite():
+    test_files, golden_files = zip(*(module_paths(module) for module in COMBINED_MODULES))
+    source = combine_files(test_files)
+    expected = combine_files(golden_files)
+    # Keep relative includes based in tests/ and leave the checked-in fixtures intact.
+    combined = NamedTemporaryFile(mode="w", suffix=".enzo", dir=TEST_DIR, delete=False)
+    try:
+        with combined:
+            combined.write(source)
+        return compare_output(combined.name, expected, "tests/combined-tests.enzo")
+    finally:
+        Path(combined.name).unlink()
+
+
+def main():
+    args = sys.argv[1:]
+    if args in (["-h"], ["--help"]):
+        print("Usage: ./run_tests.py [module_name]")
+        return 0
+    if len(args) > 1:
+        print("Usage: ./run_tests.py [module_name]", file=sys.stderr)
+        return 1
+
+    try:
+        if args:
+            return 0 if run_module(args[0]) else 1
+
+        combined_passed = run_combined_suite()
+        # Bubble sort reuses variable names from the combined suite, so run it in its own process.
+        classic_algos_passed = run_module("classic-algos")
+        return 0 if combined_passed and classic_algos_passed else 1
+    except OSError as exc:
+        print(color_error(f"❗ {exc}"), file=sys.stderr)
+        return 1
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
