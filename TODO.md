@@ -1,6 +1,9 @@
 # Enzo Work Index
 Canonical coordination index for workflow maintenance, deferred spikes and the retained language roadmap. Existing syntax explorations stay in `scratchpad-syntax-features/`. Inclusion here does not authorize implementation or reactivate deferred work.
 
+## Active work
+- **Cleanup before Rust exploration** — [scope and open spike review](docs/active-spikes/pre-rust-cleanup.md) · [tasks and verification](docs/active-spikes/pre-rust-cleanup.todo.md).
+
 ## Workflow maintenance
 - **Project Workflows adoption** — [conventions and verification](docs/active-spikes/project-workflows-adoption.md) · [remaining checks](docs/active-spikes/project-workflows-adoption.todo.md). Publication and fresh recursive retrieval are verified; actual fresh-client discovery remains open.
 
