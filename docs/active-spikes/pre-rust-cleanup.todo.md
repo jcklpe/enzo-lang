@@ -5,7 +5,6 @@ attention: live
 [Concept](pre-rust-cleanup.md) · [Work index](../../TODO.md)
 
 ## To Do
-- Relocate the syntax explorations under `docs/`, repair their links, and preserve the exploratory GADT sketch in that collection.
 - Integrate the verified cleanup and remaining `classic-algos` history into local `master`.
 
 ## Ready for Human Review
@@ -18,3 +17,4 @@ attention: live
 - Make the test runner detect missing and extra blocks, changed titles, unexpected output before the first block, and a failed interpreter process. Return status 1 for failures.
 - Run the working sort by default in a fresh interpreter process because its variables overlap the combined suite. Build the combined inputs temporarily from their modules. The 351 combined blocks and eight `classic-algos` blocks pass, and the checked-in fixtures are byte-identical.
 - Verify both open spikes' remaining scope. Rerun the three conditional-expression cases for both branch forms. Keep the standalone `fatal` and `semicolons` fixture discrepancies visible without changing their expected outputs.
+- Relocate the syntax explorations under `docs/`, repair their links, and preserve the exploratory GADT sketch in that collection. The collection lives at [`docs/syntax-explorations/`](../syntax-explorations/), and the [GADT example](../syntax-explorations/gadts.md) uses shipping fields with full variant names.

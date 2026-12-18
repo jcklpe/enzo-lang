@@ -1,6 +1,6 @@
 # enzo-lang
 
-> **NAMING NOTE (July 2026):** This is the spec as translated to the abandoned "lazy" branch (Aug 2025). "Lazy" is a misnomer — this is **explicit-invocation syntax** (storage/invocation marked by sigil rather than decided by context), not lazy evaluation. See `scratchpad-syntax-features/explicit-invocation-exploration.md` for the post-mortem and a possible Tcl-inspired successor.
+> **NAMING NOTE (July 2026):** This is the spec as translated to the abandoned "lazy" branch (Aug 2025). "Lazy" is a misnomer — this is **explicit-invocation syntax** (storage/invocation marked by sigil rather than decided by context), not lazy evaluation. See the [explicit-invocation exploration](docs/syntax-explorations/explicit-invocation-exploration.md) for the post-mortem and a possible Tcl-inspired successor.
 
 $[image](https://hackmd.io/_uploads/BJTFqAWVex.png)
 
