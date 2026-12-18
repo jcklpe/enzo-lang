@@ -10,7 +10,7 @@ get-length: (
     return($count);
 );
 
-// Very simple bubble sort that rebuilds the list each pass
+// Bubble sort for a list of numbers, rebuilding the list on each pass
 bubble-sort: (
     param $list: [];
     param $order: "ascending";
@@ -26,44 +26,36 @@ bubble-sort: (
     // Do n-1 passes
     Loop while $pass-number is less than $length, (
         $new-list: [];
-        $position: 1;
+        $carry: $working-list.1;
+        $position: 2;
 
-        // Go through the list comparing adjacent elements
-        Loop while $position is less than $length, (
-            $current: $working-list.$position;
-            $next: $working-list.($position + 1);
+        // Compare the carried item with the next item, then emit the one that belongs first.
+        Loop while $position is at most $length, (
+            $next: $working-list.$position;
 
             $should-swap: False;
             If $order is "ascending", (
-                If $current is greater than $next, (
+                If $carry is greater than $next, (
                     $should-swap <: True;
                 );
             ), Else if $order is "descending", (
-                If $current is less than $next, (
+                If $carry is less than $next, (
                     $should-swap <: True;
                 );
             );
 
             If $should-swap, (
-                // Add the smaller/larger element first
                 $new-list <: [<$new-list>, $next];
-                $new-list <: [<$new-list>, $current];
             ), Else, (
-                // Keep original order
-                $new-list <: [<$new-list>, $current];
-                $new-list <: [<$new-list>, $next];
+                $new-list <: [<$new-list>, $carry];
+                $carry <: $next;
             );
 
-            $position + 2 :> $position;  // Skip next since we processed both
+            $position + 1 :> $position;
         );
 
-        // If odd number of elements, add the last one
-        If $position is $length, (
-            $last: $working-list.$position;
-            $new-list <: [<$new-list>, $last];
-        );
-
-        $new-list :> $working-list;
+        // The item carried to the end belongs last in this pass.
+        [<$new-list>, $carry] :> $working-list;
         $pass-number + 1 :> $pass-number;
     );
 
@@ -104,3 +96,8 @@ $reverse;
 $duplicates: [3, 1, 4, 1, 5, 9, 2, 6, 5];
 $bubble-sort($duplicates, "ascending") :> $duplicates;
 $duplicates;
+
+//= Test default order and preserve the input list
+$original: [2.5, 0, -3, 1];
+bubble-sort($original);
+$original;

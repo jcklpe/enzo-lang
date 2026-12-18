@@ -194,9 +194,9 @@ def main():
             return 0 if run_module(args[0]) else 1
 
         combined_passed = run_combined_suite()
-        # Bubble sort reuses variable names from the combined suite, so run it in its own process.
-        classic_algos_passed = run_module("classic-algos")
-        return 0 if combined_passed and classic_algos_passed else 1
+        # The bubble sort modules reuse names, so each runs in its own process.
+        standalone_passed = [run_module(module) for module in ("classic-algos", "classic-algos-new")]
+        return 0 if combined_passed and all(standalone_passed) else 1
     except OSError as exc:
         print(color_error(f"❗ {exc}"), file=sys.stderr)
         return 1
