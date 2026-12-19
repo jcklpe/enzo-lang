@@ -4,6 +4,17 @@
   "description": "Basic syntax highlighting for Enzo language",
   "version": "0.0.1",
   "publisher": "jcklpe",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jcklpe/enzo-lang.git"
+  },
+  "files": [
+    "LICENSE.txt",
+    "language-configuration.json",
+    "syntaxes/enzo.tmLanguage.json",
+    "themes/enzo-theme.json"
+  ],
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -11,7 +22,7 @@
     "Programming Languages"
   ],
   "scripts": {
-    "prepare": "node prepare-grammar.cjs",
+    "prepare": "node prepare-package.cjs",
     "vscode:prepublish": "npm run prepare"
   },
   "contributes": {

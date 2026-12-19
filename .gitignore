@@ -40,8 +40,9 @@ Thumbs.db
 # ===== VS Code extension bits =====
 # (if you ever `npm install` inside enzo-vscode/)
 enzo-vscode/node_modules/
-# Generated from syntax/textmate/enzo.tmLanguage.json
+# Generated extension assets
 enzo-vscode/syntaxes/enzo.tmLanguage.json
+enzo-vscode/LICENSE.txt
 # packaged extension
 *.vsix
 .vscode/
