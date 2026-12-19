@@ -1184,9 +1184,22 @@ Order matters when using `either` so keep that in mind.
 
 #### Inline if statement
 ```javascript!
-If $ready, ("ready to go!"), Else ("not ready yet!");
+If $ready, ("ready to go!"), Else, ("not ready yet!");
 ```
 There are no ternaries. I personally find them very difficult to read, but I think this inline syntax is pretty compact all things considered.
+
+#### Conditional expressions
+In both `If … Else if … Else` and `If … either … or … Otherwise`, the first matching branch supplies the result. The fallback supplies it when no condition matches. You can bind the result or pass it to the next stage of a pipeline.
+
+```enzo
+$status: "yellow alert";
+$message: If $status either is "red alert", ("Take cover"),
+    or is "yellow alert", ("Stay alert"),
+    Otherwise, ("All clear");
+$message; // "Stay alert"
+```
+
+A branch with no result leaves a new binding empty. Branch bodies follow the function atom rules for implicit and explicit returns.
 
 ### Looping flow
 Sometimes you need a set of code to loop. You could do this with recursion but to keep things tidy and readable we have loops.
@@ -1424,4 +1437,4 @@ Project procedures live in the pinned `project-workflows/` submodule at an exact
 
 For local collaborator setup, use the adopted [Get started guidance](project-workflows/README.md#get-started). Start contribution work with [Coordinate Project Contribution](project-workflows/coordinate-project-contribution/SKILL.md); each agent keeps its own spike and follows this project’s existing scope and review rules.
 
-Initialize the recorded workflow revision with `git submodule update --init -- project-workflows`. The canonical [work index](TODO.md) links this adoption and the deferred conditional-expression spike and retains the older roadmap without activating it. Client discovery and service access are separate from restoring these files.
+Initialize the recorded workflow revision with `git submodule update --init -- project-workflows`. The canonical [work index](TODO.md) links this adoption and the conditional-expression history and retains the older roadmap without activating it. Client discovery and service access are separate from restoring these files.

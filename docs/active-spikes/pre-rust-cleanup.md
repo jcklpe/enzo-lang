@@ -9,4 +9,4 @@ Two Enzo bubble-sort implementations run in the default interpreter regression s
 
 ## Open spike review
 - **[Project Workflows adoption](project-workflows-adoption.md).** Publication and recursive retrieval were verified for the rollout. A fresh T3 Code Codex session discovered Enzo's instructions, pinned skill, and adopted policies and respected the test and golden-file approval rule. Spike closure remains open for review.
-- **[Conditional expression values](conditional-expression-values.md).** Both conditional forms now bind the selected value, including later matches and the fallback. The fix and regressions are verified. Spike closure remains open for review.
+- **[Conditional expression values](../archive/conditional-expression-values.md).** The archived spike records the fix and regression coverage for both conditional forms.

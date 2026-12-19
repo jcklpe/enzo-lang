@@ -1,8 +1,8 @@
 ---
-attention: live
+attention: historical
 ---
 # Conditional Expression Values — To Do
-Status: **Implemented and verified.** Ready for closure review.
+Historical record. Closed 2026-12-18. Stable slug `conditional-expression-values`. Current behavior is described in [Conditional expressions](../../README.md#conditional-expressions).
 
 [Concept](conditional-expression-values.md) · [Work index](../../TODO.md)
 ## Evidence as of 2026-10-06
