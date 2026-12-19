@@ -29,7 +29,6 @@ pip-delete-this-directory.txt
 enzo-code/
 
 # macOS
-*.DS_Store
 .DS_Store
 .AppleDouble
 .LSOverride
