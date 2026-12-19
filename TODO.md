@@ -4,11 +4,9 @@ Canonical coordination index for workflow maintenance, deferred spikes and the r
 ## Active work
 - **Cleanup before Rust exploration** — [scope and open spike review](docs/active-spikes/pre-rust-cleanup.md) · [tasks and verification](docs/active-spikes/pre-rust-cleanup.todo.md).
 
-## Workflow maintenance
-- **Project Workflows adoption** — [conventions and verification](docs/active-spikes/project-workflows-adoption.md) · [acceptance checklist](docs/active-spikes/project-workflows-adoption.todo.md). Publication, fresh recursive retrieval, and fresh T3 Code Codex discovery are verified. Closure review remains open.
-
 ## Completed work
-- **Agent policy migration** — [closed migration record](docs/archive/agent-policy-migration.md) · [completed tasks](docs/archive/agent-policy-migration.todo.md). Six adopted policies, one policy location and verified dependency/index repeatability; fresh-client acceptance remains with the original Project Workflows adoption.
+- **Project Workflows adoption** — [closed spike](docs/archive/project-workflows-adoption.md) · [acceptance evidence](docs/archive/project-workflows-adoption.todo.md). Verified publication, fresh recursive retrieval, and workflow discovery by a fresh T3 Code Codex client.
+- **Agent policy migration** — [closed migration record](docs/archive/agent-policy-migration.md) · [completed tasks](docs/archive/agent-policy-migration.todo.md). Six adopted policies, one policy location and verified dependency/index repeatability; the adoption archive records fresh-client acceptance.
 - **Conditional expression values** — [closed spike](docs/archive/conditional-expression-values.md) · [regression evidence](docs/archive/conditional-expression-values.todo.md). Both exclusive chain forms bind the selected value, including later matches and the fallback.
 
 ## Retained language roadmap

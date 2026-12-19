@@ -3,7 +3,7 @@ attention: historical
 reviewed: 2026-11-02
 ---
 # Agent policy migration — Enzo work
-Historical record. Closed 2026-11-02 under the user’s explicit cleanup, closure and publication instruction. Stable slug: `agent-policy-migration`. Current obligations and routing live in [the agent policy index](../agent-policies/policy.index.md) and [AGENTS](../../AGENTS.md); unobserved client-discovery acceptance stays with [the original adoption tasks](../active-spikes/project-workflows-adoption.todo.md).
+Historical record. Closed 2026-11-02 under the user’s explicit cleanup, closure and publication instruction. Stable slug: `agent-policy-migration`. Current obligations and routing live in [the agent policy index](../agent-policies/policy.index.md) and [AGENTS](../../AGENTS.md); unobserved client-discovery acceptance stays with [the original adoption tasks](project-workflows-adoption.todo.md).
 
 Opened 2026-11-02. Stable slug: `agent-policy-migration`. [Concept and scope](agent-policy-migration.md).
 
@@ -37,4 +37,4 @@ The source and exact child/parent pins, actual adoption authority, obligation ma
 
 ## Closure · 2026-11-02
 Archived under the user’s explicit close/commit/push instruction after removing the final legacy configuration key. docs/agent-policies is the only Enzo policy location; no legacy policy folder exists. The original task wording and previous checkpoints are retained as history. Current ordinary-task evidence is bounded to this chat; fresh-client discovery stays with the original adoption owner. The publication receipt owns exact remote and fresh-retrieval results rather than claiming them from a local commit.
-Continues in: docs/active-spikes/project-workflows-adoption.md
+Continues in: docs/archive/project-workflows-adoption.md

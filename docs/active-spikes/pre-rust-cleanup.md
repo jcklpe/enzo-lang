@@ -7,6 +7,6 @@ Finish verifying the classic-algorithms work on the Python interpreter, bring th
 ## Classic-algorithms scope
 Two Enzo bubble-sort implementations run in the default interpreter regression suite. [`classic-algos.enzo`](../../interpreter/tests/test-modules/classic-algos.enzo) rebuilds the list on each swap. [`classic-algos-new.enzo`](../../interpreter/tests/test-modules/classic-algos-new.enzo) rebuilds it once per pass by carrying an item into the next adjacent comparison. The roadmap's broader classic-algorithms entry stays open for future examples.
 
-## Open spike review
-- **[Project Workflows adoption](project-workflows-adoption.md).** Publication and recursive retrieval were verified for the rollout. A fresh T3 Code Codex session discovered Enzo's instructions, pinned skill, and adopted policies and respected the test and golden-file approval rule. Spike closure remains open for review.
+## Closed spikes
+- **[Project Workflows adoption](../archive/project-workflows-adoption.md).** The archived spike records publication, recursive retrieval, and fresh-client discovery in T3 Code.
 - **[Conditional expression values](../archive/conditional-expression-values.md).** The archived spike records the fix and regression coverage for both conditional forms.

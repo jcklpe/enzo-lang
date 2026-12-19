@@ -1,7 +1,9 @@
 ---
-attention: live
+attention: historical
 ---
 # Project Workflows adoption
+Historical record. Closed 2026-12-18. Stable slug `project-workflows-adoption`. Current workflow routing lives in [AGENTS.md](../../AGENTS.md) and [workflow.toml](../workflow.toml).
+
 Adopt the complete shared collection on `project/enzo-lang` from reviewed shared main `b79f368`, without changing the parent's `classic-algos` branch or language implementation. Parent baseline is `e8dc567`. No copied workflow skills or client metadata needed retirement.
 
 ## Preserved conventions at initial rollout
@@ -18,7 +20,7 @@ The bounded legacy-register check found no remaining pinned-issues or future-ide
 At the owner’s request, merged the older roadmap into canonical `TODO.md`, retaining every original item and example alongside the existing deferred spike and adoption links. Retired the redundant `to-do.md` after updating current routing. The conditional-expression pair is now tracked without resuming implementation. Other syntax explorations, README-lazy and ignore changes remain outside this cleanup. No new language spikes were created.
 
 ## Migration closure and delivery · 2026-11-02
-The [agent-policy migration](../archive/agent-policy-migration.md) is closed after explicit six-policy adoption and removal of the final legacy configuration key. Enzo’s sole policy location is docs/agent-policies. The ordinary authorized cleanup task exercised index discovery and policy loading in the continuing chat while preserving the test/golden-file approval boundary; fresh-agent/client discovery remains unobserved and is retained here.
+The [agent-policy migration](agent-policy-migration.md) is closed after explicit six-policy adoption and removal of the final legacy configuration key. Enzo’s sole policy location is docs/agent-policies. The ordinary authorized cleanup task exercised index discovery and policy loading in the continuing chat while preserving the test/golden-file approval boundary; fresh-agent/client discovery remains unobserved and is retained here.
 
 The user explicitly authorized the selected child-before-parent publication. The reviewed child tip is 96a3cecb8ac45dd4e10d4b77669c2a62373df046 on project/enzo-lang; the parent stays on classic-algos. Complete outgoing commit/path review and secret/personal-path pattern checks found no new credential file or matching sensitive value; this is bounded outgoing-review evidence, not certification of all historical content. Exact remote readback and fresh recursive retrieval are recorded in the delivery receipt after publication.
 Continues from: docs/archive/agent-policy-migration.md

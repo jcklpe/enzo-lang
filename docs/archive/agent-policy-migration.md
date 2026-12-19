@@ -3,7 +3,7 @@ attention: historical
 reviewed: 2026-11-02
 ---
 # Agent policy migration — Enzo
-Historical record. Closed 2026-11-02 under the user’s explicit cleanup, closure and publication instruction. Stable slug: `agent-policy-migration`. Current obligations and routing live in [the agent policy index](../agent-policies/policy.index.md) and [AGENTS](../../AGENTS.md); unobserved client-discovery acceptance stays with [the original adoption tasks](../active-spikes/project-workflows-adoption.todo.md).
+Historical record. Closed 2026-11-02 under the user’s explicit cleanup, closure and publication instruction. Stable slug: `agent-policy-migration`. Current obligations and routing live in [the agent policy index](../agent-policies/policy.index.md) and [AGENTS](../../AGENTS.md); unobserved client-discovery acceptance stays with [the original adoption tasks](project-workflows-adoption.todo.md).
 
 Opened 2026-11-02. Stable slug: `agent-policy-migration`. [Tasks](agent-policy-migration.todo.md). This bounded receiving migration delivers the selected policy tools and six explicitly adopted project-owned policies without changing application behavior. Existing obligations are preserved in indexed records and retained supplemental instructions.
 
@@ -14,7 +14,7 @@ The initial inventory found no legacy policy files or numbered identities in doc
 
 Current policy inventory: six adopted project-owned records in [the agent policy index](../agent-policies/policy.index.md), explicitly approved with the AGENTS routing on 2026-11-02. The three kernel and three operational records are operative; supplemental Copilot instructions remain applicable.
 
-Related owners: [project workflows adoption](../active-spikes/project-workflows-adoption.md). Those completed/adoption/design scopes retain their own remaining QA and closure decisions; this new receiving phase does not reopen or silently close them. Central coordination lives in Project Workflows, `docs/active-spikes/agent-policy-rollout.md` (prepared locally, not published). [Project instructions](../../AGENTS.md) remain authoritative.
+Related owners: [project workflows adoption](project-workflows-adoption.md). Those completed/adoption/design scopes retain their own remaining QA and closure decisions; this new receiving phase does not reopen or silently close them. Central coordination lives in Project Workflows, `docs/active-spikes/agent-policy-rollout.md` (prepared locally, not published). [Project instructions](../../AGENTS.md) remain authoritative.
 
 ## Project boundaries
 Do not implement language features, reactivate deferred spikes, move scratchpad-syntax-features or rewrite the language roadmap. Start with the kernel and only genuinely needed agent obligations; an empty legacy policy directory is not a mandate to invent a policy catalog. Preserve the current parent branch and intentional project settings.
@@ -95,4 +95,4 @@ The ordinary authorized cleanup task followed the current AGENTS/index and used 
 The outgoing review covers the parent’s earlier dependency-pin checkpoints, migration commits, and the child’s complete twelve-commit branch advance, including the required shared source. Scope/path review and secret/personal-path pattern checks found no new credential file or matching sensitive value in that outgoing set. No application or unrelated working file is included. This bounded review does not certify all historical repository content. The user’s explicit task instruction authorizes the exact non-force child project/enzo-lang publication followed by parent classic-algos publication; it does not change standing policy or authorize other refs. Exact remote readback and fresh recursive retrieval are reported with the original adoption receipt and in the task response.
 
 The pair is archived with repaired policy-index/TODO links. Its remaining durable guidance is the six adopted records and actual single-location configuration. Publication/client acceptance retains the original adoption owner; no broader project or provider spike is closed here.
-Continues in: docs/active-spikes/project-workflows-adoption.md
+Continues in: docs/archive/project-workflows-adoption.md
