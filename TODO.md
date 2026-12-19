@@ -6,7 +6,7 @@ Canonical coordination index for workflow maintenance, deferred spikes and the r
 - **Conditional expression values** — [concept](docs/active-spikes/conditional-expression-values.md) · [regression evidence](docs/active-spikes/conditional-expression-values.todo.md). Fix verified for both chain forms. Closure review remains open.
 
 ## Workflow maintenance
-- **Project Workflows adoption** — [conventions and verification](docs/active-spikes/project-workflows-adoption.md) · [remaining checks](docs/active-spikes/project-workflows-adoption.todo.md). Publication and fresh recursive retrieval are verified; actual fresh-client discovery remains open.
+- **Project Workflows adoption** — [conventions and verification](docs/active-spikes/project-workflows-adoption.md) · [acceptance checklist](docs/active-spikes/project-workflows-adoption.todo.md). Publication, fresh recursive retrieval, and fresh T3 Code Codex discovery are verified. Closure review remains open.
 
 ## Completed workflow work
 - **Agent policy migration** — [closed migration record](docs/archive/agent-policy-migration.md) · [completed tasks](docs/archive/agent-policy-migration.todo.md). Six adopted policies, one policy location and verified dependency/index repeatability; fresh-client acceptance remains with the original Project Workflows adoption.

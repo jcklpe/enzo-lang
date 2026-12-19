@@ -4,9 +4,6 @@ attention: live
 # Enzo cleanup before exploring a Rust interpreter — To Do
 [Concept](pre-rust-cleanup.md) · [Work index](../../TODO.md)
 
-## Ready for Human Review
-- Review when to run the fresh-client check and when to resolve the conditional-expression bug. The [conditional fix](conditional-expression-values.md) is implemented and verified. Fresh-client timing remains open.
-
 ## Done
 - Check the working bubble sort against its seven golden cases and 242 additional small-list cases against Python's `sorted`.
 - Verify the branch history. GitHub's `master` already includes the working bubble sort. The remaining branch history contains REPL, interpreter, syntax exploration, and workflow changes.
@@ -17,3 +14,4 @@ attention: live
 - Integrate the verified cleanup and remaining `classic-algos` history into local `master`. Merge `e3f2a8f` preserves both branch histories. The default run passed from the merged checkout. Twenty-four of 26 standalone fixture comparisons passed. The outstanding `fatal` and `semicolons` differences predate this cleanup. The exact workflow pin was fetched independently from the public upstream.
 - Decide whether to archive the unfinished bubble-sort draft, which is currently an unpaired file in the test-module directory. Moving the fixture requires explicit approval. Aslan chose to finish it in place and add its golden output.
 - Finish the second bubble sort and add it to the default interpreter run. Each pass emits the item that belongs first and carries the other into the next comparison. The new golden file covers the seven original cases plus default order and input preservation. Both bubble-sort modules and the combined suite pass, and 274 additional ascending and descending sorts match Python's `sorted`.
+- Review when to run the fresh-client check and when to resolve the conditional-expression bug. The [conditional fix](conditional-expression-values.md) and [fresh-client check](project-workflows-adoption.md#fresh-client-acceptance--2026-12-18) are verified.
