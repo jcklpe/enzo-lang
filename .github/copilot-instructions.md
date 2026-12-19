@@ -7,7 +7,7 @@ applyTo: "**"
 - Never ever change a test case or golden file without explicitly consulting me and getting the go ahead, even if the test case has a typo or something that doesn't follow spec and makes it fail.
 
 ## Important Context
-- The interpreter can be found in folder `~/work/enzo-lang/interpreter/`. `enzo-lang/` is the root project folder but all terminal commands for the interpreter must be run from the interpreter folder.
+- The Python interpreter lives in `implementations/python/`. Run its terminal commands from that directory. The shared fixtures and golden files live in `tests/`.
 - you import the tokenizer with the name `Tokenizer`, NOT `tokenize.
 - You can import a parser for debug files rather than creating a custom one using `from src.enzo_parser.parser import parse`
 - The interpreter project is a poetry env so you have to use `poetry run python` instead of just `python`
@@ -69,7 +69,7 @@ from src.error_handling import (
 
 - Always use `poetry run python` instead of `python`
 - Put debugging scripts in the `debugging/` folder
-- Always begin commands with `cd /Users/aslan/work/enzo-lang/interpreter` to make sure you are in the right folder.
+- Begin Python debugging commands from the repository root with `cd implementations/python`.
 - Common debugging pattern:
 ```
 import sys

@@ -27,7 +27,7 @@ def setup_enzo(return_functions=True):
             os.system("git clone https://github.com/jcklpe/enzo-lang.git > /dev/null 2>&1")
 
         # Add to Python path
-        sys.path.insert(0, '/content/enzo-lang/interpreter')
+        sys.path.insert(0, '/content/enzo-lang/implementations/python')
 
         # Install required dependencies quietly
         os.system("pip install lark --quiet > /dev/null 2>&1")

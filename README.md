@@ -2,7 +2,7 @@
 
 ![image](https://hackmd.io/_uploads/BJTFqAWVex.png)
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jcklpe/enzo-lang/blob/master/interpreter/demo.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jcklpe/enzo-lang/blob/master/implementations/python/demo.ipynb)
 
 Code is the ultimate user interface. It is the final user interface on which all other user interfaces are built. So I think it’s interesting to explore this space as a UX designer.
 
@@ -1432,6 +1432,20 @@ then $this.3;       // index into the result
 6. dataflow operators (`then`, `$this`)
 7. comparison operators (`is`, `not`, `is not`, `less than`, `greater than`, `at most`, `at least` )
 8. logical operators (`and`, `or`)
+## Python implementation
+The original Python implementation is in [`implementations/python/`](implementations/python/). The [shared language fixtures and golden outputs](tests/) live at the repository root. From the root, install the Python environment and run the default suite:
+
+```sh
+cd implementations/python
+poetry install
+poetry run python run_tests.py
+```
+
+Pass a module name to run a standalone comparison, for example `poetry run python run_tests.py conditional-assignment`. The historical scripts in the Python implementation's `debugging/` folder document earlier experiments and may refer to paths from those checkouts.
+
+## VS Code highlighting
+The [TextMate grammar](syntax/textmate/enzo.tmLanguage.json) is shared syntax tooling. The [VS Code extension](enzo-vscode/) copies that grammar into its package during preparation. From `enzo-vscode/`, run `npm run prepare` before using the extension from a checkout. Packaging with `vsce package` runs preparation automatically.
+
 ## Project Workflows
 Project procedures live in the pinned `project-workflows/` submodule at an exact detached shared-source pin, with settings in `docs/workflow.toml`. Read [AGENTS.md](AGENTS.md) for current instructions and [workflow.toml](docs/workflow.toml) for project settings. The [adoption archive](docs/archive/project-workflows-adoption.md) records the rollout and the fresh-client check. Existing syntax sketches, the roadmap retained in [TODO.md](TODO.md), and deferred spike notes keep their current meaning; installing workflows does not resume them.
 

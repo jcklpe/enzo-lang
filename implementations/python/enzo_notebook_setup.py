@@ -51,13 +51,13 @@ def setup_enzo(force_reload=False):
             shutil.rmtree("enzo-lang")
         os.system("git clone --depth 1 https://github.com/jcklpe/enzo-lang.git")
 
-        enzo_src_path = "./enzo-lang/interpreter/src"
+        enzo_src_path = os.path.abspath("./enzo-lang/implementations/python")
         if enzo_src_path not in sys.path:
             sys.path.insert(0, enzo_src_path)
         print("🔧 Enzo interpreter loaded from repository")
     else:
         # If running locally, assume the interpreter is in the correct path
-        local_src_path = "./src"
+        local_src_path = os.path.dirname(os.path.abspath(__file__))
         if local_src_path not in sys.path:
             sys.path.insert(0, local_src_path)
         print("🔧 Enzo interpreter loaded from local source")

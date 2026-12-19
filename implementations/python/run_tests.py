@@ -14,7 +14,7 @@ EXPECTED_MARK = '✔'
 ACTUAL_MARK = '✖'
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-TEST_DIR = SCRIPT_DIR / "tests"
+TEST_DIR = SCRIPT_DIR.parents[1] / "tests"
 
 # Block delimiter for titles
 DELIM_RE = re.compile(r'^//= *(.*)$', re.MULTILINE)

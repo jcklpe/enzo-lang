@@ -5,7 +5,7 @@ import os
 
 # Always return the log path, but do NOT truncate the file here.
 def _ensure_debug_log():
-    # Updated path: interpreter/debugging/debug.log
+    # Use the Python implementation's debugging directory.
     log_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "debugging", "debug.log")
     return log_path
 
