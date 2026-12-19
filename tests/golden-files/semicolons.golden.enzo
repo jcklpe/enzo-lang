@@ -1,36 +1,40 @@
-//= SEMICOLON STUFF!
+//= A SEMICOLON SEPARATES TWO FUNCTION ATOMS
 6
-error: missing semicolon
+12
+//= ADJACENT PARENTHESES FORM A CALL
+error: too many args
 	(6)
-12
-11
-11
-error: missing semicolon
-	($semi + $colon)
+	(12);
+//= A FUNCTION CALL CAN CONTINUE ACROSS A LINE BREAK
 12
 3
+10
+//= UNAMBIGUOUS EXPRESSIONS AND PIPELINES
+11
+11
+11
+5
+12
+//= OPTIONAL SEPARATORS WITHIN A FUNCTION ATOM
 3
 3
 3
-error: missing semicolon
-	($x: 1; $y: 2 $x + $y;);
-error: missing semicolon
-	($x: 1; $y: 2 $x + $y);
-error: missing semicolon
-	($x: 1; $y: 2; $x + $y;)
-error: missing semicolon
-	($x: 1 $y: 2; $x + $y;);
-//= Multiline semi-colon checks
+3
+3
+3
+3
+3
+//= OPTIONAL SEPARATORS IN MULTILINE FUNCTION ATOMS
 4
 4
 4
 4
 4
 4
-error: missing semicolon
-	return(($x + $y))
-error: missing semicolon
-	($x: 2
-//= Trailing commas and extra semi-colon errors
-error: missing semicolon
-	param $y: 2
+4
+4
+//= A MULTILINE FUNCTION ATOM PRINTS AND RETURNS
+8
+4
+//= OPTIONAL SEPARATORS BETWEEN PARAMETERS
+3

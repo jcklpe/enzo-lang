@@ -1,7 +1,20 @@
-//= Invalid parenthesis/brackets/braces
-(1 + 2                 // error: unmatched parenthesis
-(1 + 2;                 // error: unmatched parenthesis
-[1, 2, 3              // error: unmatched bracket
-[1, 2, 3;              // error: unmatched bracket
-[$a: 1, $b: 2         // error: unmatched bracket
-[$a: 1, $b: 2;         // error: unmatched bracket
+//= UNMATCHED PARENTHESIS AT END OF INPUT
+(1 + 2
+
+//= UNMATCHED PARENTHESIS BEFORE A SEMICOLON
+(1 + 2;
+
+//= UNMATCHED BRACKET IN A LIST AT END OF INPUT
+[1, 2, 3
+
+//= UNMATCHED BRACKET IN A LIST BEFORE A SEMICOLON
+[1, 2, 3;
+
+//= UNMATCHED BRACKET IN A KEYED LIST AT END OF INPUT
+[$a: 1, $b: 2
+
+//= UNMATCHED BRACKET IN A KEYED LIST BEFORE A SEMICOLON
+[$a: 1, $b: 2;
+
+//= CONTINUE TO THE NEXT TEST AFTER A PARSE ERROR
+42;

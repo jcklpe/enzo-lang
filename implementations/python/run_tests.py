@@ -90,6 +90,7 @@ COMBINED_MODULES = (
     "block-comment",
     "misc",
 )
+STANDALONE_MODULES = ("classic-algos", "classic-algos-new", "semicolons", "fatal")
 
 
 def module_paths(module):
@@ -194,8 +195,8 @@ def main():
             return 0 if run_module(args[0]) else 1
 
         combined_passed = run_combined_suite()
-        # The bubble sort modules reuse names, so each runs in its own process.
-        standalone_passed = [run_module(module) for module in ("classic-algos", "classic-algos-new")]
+        # Keep the overlapping bubble sort names and the diagnostic fixtures in separate processes.
+        standalone_passed = [run_module(module) for module in STANDALONE_MODULES]
         return 0 if combined_passed and all(standalone_passed) else 1
     except OSError as exc:
         print(color_error(f"❗ {exc}"), file=sys.stderr)

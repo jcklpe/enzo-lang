@@ -8,7 +8,7 @@ Finish verifying the classic-algorithms work on the Python interpreter, bring th
 Two Enzo bubble-sort implementations run in the default interpreter regression suite. [`classic-algos.enzo`](../../tests/test-modules/classic-algos.enzo) rebuilds the list on each swap. [`classic-algos-new.enzo`](../../tests/test-modules/classic-algos-new.enzo) rebuilds it once per pass by carrying an item into the next adjacent comparison. The roadmap's broader classic-algorithms entry stays open for future examples.
 
 ## Repository layout before Rust
-The root README remains the language reference. The original Python interpreter and demos live together under `implementations/python/`. The regression fixtures and expected outputs live under `tests/` and can be shared by future implementations. The Poetry runner lives with the Python implementation and reads the shared suite. The standalone `semicolons` and `fatal` mismatches are known cases to review against language intent before counting them as Rust conformance checks.
+The root README remains the language reference. The original Python interpreter and demos live together under `implementations/python/`. The regression fixtures and expected outputs live under `tests/` and can be shared by future implementations. The Poetry runner lives with the Python implementation and reads the shared suite. The default run includes isolated `semicolons` and `fatal` comparisons. The semicolon cases distinguish optional punctuation from expression boundaries, and the fatal cases isolate each malformed input and verify that the runner reaches a later valid expression.
 
 The canonical TextMate grammar lives in [`syntax/textmate/`](../../syntax/textmate/). The VS Code extension consumes a generated package-local copy.
 

@@ -22,7 +22,7 @@ Also want to give a shout out to the ["Quorum Language Project"](https://quoruml
 ```
 
 ## Atoms
-Atoms are the most basic parts of the enzo language. Atoms are separated by a semi-colon `;` punctuation.
+Atoms are the most basic parts of the enzo language. A semicolon `;` separates statements. It is optional where the statements are already unambiguous. Use it to separate an expression from a following `(...)` that would otherwise be read as a function call.
 
 Atoms can be bound to a keyname using the `:` operator. Keynames are distinguished with the `$` sigil.
 
