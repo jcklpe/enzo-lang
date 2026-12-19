@@ -1130,7 +1130,7 @@ class Parser:
         if self.peek() and self.peek().type in ("ELSE", "ELSE_IF"):
             if self.peek().type == "ELSE_IF":
                 # This is 'Else if' - parse the condition and create nested if
-                self.advance()  # consume 'Else if'
+                branch_token = self.advance()
 
                 # Parse condition directly
                 nested_condition = self.parse_comparison()
@@ -1142,15 +1142,19 @@ class Parser:
 
                 # Create a nested if statement with this condition (don't consume end)
                 nested_if = self._parse_if_body(nested_condition, consume_end=False)
+                # The evaluator uses the source line to let this single-statement continuation yield a value.
+                nested_if.code_line = self._get_code_line(branch_token)
                 else_block = [nested_if]
             else:
                 # Handle regular ELSE
-                self.advance()  # consume 'Else'
+                else_token = self.advance()
 
                 # Check for 'Else if' pattern (legacy support)
                 if self.peek() and self.peek().type == "IF":
                     # This is 'Else if' - parse as nested if statement
-                    else_block = [self.parse_if_statement()]
+                    nested_if = self.parse_if_statement()
+                    nested_if.code_line = self._get_code_line(else_token)
+                    else_block = [nested_if]
                 else:
                     # Regular else block - expect comma then function atom
                     if not self.peek() or self.peek().type != "COMMA":
@@ -1200,13 +1204,13 @@ class Parser:
         if self.peek() and self.peek().type in ("OR", "OTHERWISE"):
             if self.peek().type == "OR":
                 # Parse more 'or' branches recursively
-                self.advance()  # consume 'or'
+                branch_token = self.advance()
 
                 # Parse next condition: or is "B"
                 next_condition = self._parse_branch_condition(left_expr)
 
                 # Create nested if for the remaining branches
-                nested_if = self._parse_multi_branch_if_continuation(left_expr, next_condition)
+                nested_if = self._parse_multi_branch_if_continuation(left_expr, next_condition, branch_token)
                 else_block = [nested_if]
             else:
                 # OTHERWISE case
@@ -1297,7 +1301,7 @@ class Parser:
         else:
             raise EnzoParseError("Expected comparison operator in branch condition", code_line=self._get_code_line(self.peek()) if self.peek() else None)
 
-    def _parse_multi_branch_if_continuation(self, left_expr, condition):
+    def _parse_multi_branch_if_continuation(self, left_expr, condition, branch_token):
         """Parse continuation of multi-branch if (for 'or' branches)"""
         from src.enzo_parser.ast_nodes import IfStatement
 
@@ -1321,9 +1325,9 @@ class Parser:
         else_block = None
         if self.peek() and self.peek().type in ("OR", "OTHERWISE"):
             if self.peek().type == "OR":
-                self.advance()  # consume 'or'
+                next_branch_token = self.advance()
                 next_condition = self._parse_branch_condition(left_expr)
-                nested_if = self._parse_multi_branch_if_continuation(left_expr, next_condition)
+                nested_if = self._parse_multi_branch_if_continuation(left_expr, next_condition, next_branch_token)
                 else_block = [nested_if]
             else:
                 # OTHERWISE case
@@ -1340,7 +1344,7 @@ class Parser:
                 else_function = self.parse_function_atom()
                 else_block = else_function.body  # Extract statements from function atom
 
-        return IfStatement(condition, then_block, else_block)
+        return IfStatement(condition, then_block, else_block, code_line=self._get_code_line(branch_token))
 
     def _parse_non_exclusive_multi_branch(self, first_condition, first_then_block, consume_end=True):
         """Parse non-exclusive multi-branch if statement where all matching conditions execute"""

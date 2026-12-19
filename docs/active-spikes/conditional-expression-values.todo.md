@@ -1,5 +1,8 @@
+---
+attention: live
+---
 # Conditional Expression Values — To Do
-Status: **Deferred.** Documentation and reproduction are complete; no parser or evaluator changes have been made.
+Status: **Implemented and verified.** Ready for closure review.
 
 [Concept](conditional-expression-values.md) · [Work index](../../TODO.md)
 ## Evidence as of 2026-10-06
@@ -38,17 +41,16 @@ home-team-name: (
 );
 $home-team: home-team-name(9823);
 ```
-## Investigation starting points
+## Investigation starting points before the fix
 - `interpreter/src/enzo_parser/parser.py`: `_parse_multi_branch_if`, `_parse_multi_branch_if_continuation`, regular conditional parsing, and source-line metadata for generated nested `IfStatement` nodes.
 - `interpreter/src/evaluator.py`: `IfStatement` handling, branch `EnzoFunction` construction, and `invoke_function` printing/return behavior.
-- `interpreter/tests/test-modules/conditional-assignment.enzo` and `conditional-flow.enzo`, plus their golden files. Existing tests demonstrate the two capabilities separately; do not infer their combination is covered.
-## To Do — on explicit resumption
-- [ ] Add a regression that checks both the returned/bound value and captured stdout for first, later, and fallback branches in `either` and `Else if` chains.
-- [ ] Trace the nested-branch evaluation and confirm the root cause before changing semantics.
-- [ ] Implement the smallest correction preserving single-line/multiline function rules and existing statement behavior.
-- [ ] Cover scope isolation, rebinding/type consistency, supported pipeline use, exactly-once evaluation, and intentional empty-valued branches.
-- [ ] Run relevant conditional, function, and pipeline tests; broaden only if the change crosses those boundaries.
-- [ ] Document any settled semantic change and update this spike’s status when the fix is verified.
+- `interpreter/tests/test-modules/conditional-assignment.enzo` and `conditional-flow.enzo`, plus their golden files. At capture time, the tests demonstrated conditional assignment and branch chains separately.
 ## Done
 - [x] Capture the bug for later engagement in a concept/to-do pair and index it without activating implementation.
 - [x] Verify all three input outcomes for both exclusive conditional forms, plus the explicit-return workaround.
+- [x] Add a regression that checks both the returned/bound value and captured stdout for first, later, and fallback branches in `either` and `Else if` chains. The label `Bound` distinguishes a stored result from a stray print. The original parser failed the new chain comparisons.
+- [x] Trace the nested-branch evaluation and confirm the root cause before changing semantics. A generated continuation with an absent `code_line` was treated as a multiline body and dropped its result.
+- [x] Implement the smallest correction preserving single-line/multiline function rules and existing statement behavior. Attach source lines to the generated continuations in the parser.
+- [x] Cover scope isolation, rebinding/type consistency, supported pipeline use, exactly-once evaluation, and intentional empty-valued branches. The fixture also checks an explicit return from a later branch inside a named function.
+- [x] Run relevant conditional, function, and pipeline tests; broaden only if the change crosses those boundaries. The expanded conditional-assignment module, focused conditional/function/pipeline/loop modules, and the default regression run all pass.
+- [x] Document any settled semantic change and update this spike’s status when the fix is verified. The concept records the restored value behavior under the existing evaluation rules.

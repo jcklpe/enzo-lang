@@ -18,3 +18,33 @@ error: cannot bind Text to Number
 //= INLINE IF: BODY IS A SCOPE AND DOES NOT LEAK
 "Result of inline If: inner"
 "After inline If: outer"
+
+//= EITHER CHAIN BINDS THE SELECTED VALUE
+"Bound first"
+"Bound second"
+"Bound third"
+"Bound fallback"
+
+//= ELSE IF CHAIN BINDS THE SELECTED VALUE
+"Bound first"
+"Bound second"
+"Bound third"
+"Bound fallback"
+
+//= LATER BRANCHES PRESERVE SCOPE AND TYPE LOCKING
+"Value 42, visits 1, scope outer"
+error: cannot bind Text to Number
+	$conditional-chain-value <: If False, (0), Else if True, ("wrong type");
+43
+
+//= A LATER PIPELINE BRANCH PASSES ITS VALUE TO THE NEXT STAGE
+21
+
+//= A MULTILINE LATER BRANCH CAN PRODUCE NO VALUE
+"Branch ran"
+"Branch completed"
+"No bound value"
+
+//= AN EXPLICIT RETURN IN A LATER BRANCH REACHES THE FUNCTION
+"Returning from a later branch"
+42

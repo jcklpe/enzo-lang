@@ -3,15 +3,13 @@ Canonical coordination index for workflow maintenance, deferred spikes and the r
 
 ## Active work
 - **Cleanup before Rust exploration** — [scope and open spike review](docs/active-spikes/pre-rust-cleanup.md) · [tasks and verification](docs/active-spikes/pre-rust-cleanup.todo.md).
+- **Conditional expression values** — [concept](docs/active-spikes/conditional-expression-values.md) · [regression evidence](docs/active-spikes/conditional-expression-values.todo.md). Fix verified for both chain forms. Closure review remains open.
 
 ## Workflow maintenance
 - **Project Workflows adoption** — [conventions and verification](docs/active-spikes/project-workflows-adoption.md) · [remaining checks](docs/active-spikes/project-workflows-adoption.todo.md). Publication and fresh recursive retrieval are verified; actual fresh-client discovery remains open.
 
 ## Completed workflow work
 - **Agent policy migration** — [closed migration record](docs/archive/agent-policy-migration.md) · [completed tasks](docs/archive/agent-policy-migration.todo.md). Six adopted policies, one policy location and verified dependency/index repeatability; fresh-client acceptance remains with the original Project Workflows adoption.
-
-## Deferred spikes
-- **Conditional expression values** — [concept](docs/active-spikes/conditional-expression-values.md) · [to-do and reproduction](docs/active-spikes/conditional-expression-values.todo.md). Captured 2026-10-06; later branches of a conditional assignment print their result and yield an empty value. Implementation is deferred until explicitly resumed.
 
 ## Retained language roadmap
 Merged from the former `to-do.md` on 2026-10-27. The original items and examples below are preserved; they are not a newly prioritized or approved implementation plan. Some already have partial implementation or tests. Verify their remaining scope before promoting an item to a bounded spike; exploratory possibilities can remain captured without becoming work.

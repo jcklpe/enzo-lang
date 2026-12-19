@@ -1,5 +1,8 @@
+---
+attention: live
+---
 # Conditional Expression Values
-Status: **Deferred — bug captured, implementation not started.** Created 2026-10-06.
+Status: **Implemented and verified.** Created 2026-10-06.
 
 [Work index](../../TODO.md) · [To-do and reproduction](conditional-expression-values.todo.md)
 ## Purpose
@@ -13,7 +16,7 @@ $home-team: If $hometeam-id either is 10189, ("FC Schalke 04"),
     Otherwise, ("Other");
 ```
 
-The selected branch supplies the value, and `$home-team:` binds its name. Currently only the first branch reliably produces that value; later branches print it and yield an empty result. The to-do document owns the exact evidence and reproduction.
+The first matching branch supplies the value. Here `$home-team` binds the name without printing it during assignment. A branch with no result leaves a new binding empty. A branch body with statements on separate lines follows the existing multiline function rules. An explicit `return(...)` in a branch exits its enclosing named function.
 ## Scope and constraints
 - Investigate conditional value propagation for exclusive `either` branches, `Else if`, and the fallback.
 - Preserve existing statement behavior, first-match ordering, lexical scope, and explicit-return behavior.
@@ -22,9 +25,7 @@ The selected branch supplies the value, and `$home-team:` binds its name. Curren
 - Cover binding, rebinding, and a conditional used in a pipeline where those contexts are supported.
 - Do not change non-exclusive multi-branch behavior without separately defining and approving its value contract.
 - Do not add table/dataframe types, grouping helpers, or new language syntax as part of this bug fix.
-## Design questions for resumption
-The parser represents later exclusive branches as nested `IfStatement` nodes. The evaluator wraps branch bodies in function atoms and infers whether they are multiline from statement `code_line` metadata. That interaction is a plausible cause of the lost values, not a completed diagnosis. Determine whether source metadata, branch evaluation, or both need correction before choosing an implementation.
-
-A correct fix should make the compact expression predictable without altering unrelated printing or function-return rules. Keep any durable semantic decision in the language reference after implementation; keep investigation history in the paired to-do document.
+## Value propagation
+The parser attaches the branch's source line to each continuation it represents as a nested `IfStatement`. The evaluator can then pass through the result of that single generated statement using the existing branch evaluation rules. The statements of each selected body retain their own source lines.
 ## Completion boundary
-All selected branches return the expected bound value without unintended output; regression coverage checks earlier branch semantics, scope, explicit returns, and supported expression contexts. Revisit this spike only when Aslan resumes it.
+Regression coverage verifies the first match, later matches, and fallback in both chain forms. It also checks branch scope, explicit returns, empty results, and use in rebinding and pipelines.

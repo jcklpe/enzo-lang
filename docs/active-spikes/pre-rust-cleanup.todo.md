@@ -5,7 +5,7 @@ attention: live
 [Concept](pre-rust-cleanup.md) · [Work index](../../TODO.md)
 
 ## Ready for Human Review
-- Review when to run the fresh-client check and when to resolve the conditional-expression bug.
+- Review when to run the fresh-client check and when to resolve the conditional-expression bug. The [conditional fix](conditional-expression-values.md) is implemented and verified. Fresh-client timing remains open.
 
 ## Done
 - Check the working bubble sort against its seven golden cases and 242 additional small-list cases against Python's `sorted`.

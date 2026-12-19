@@ -42,3 +42,56 @@ $inline-test: "outer";
 $result-scope: If True, ( $inline-test: "inner"; $inline-test ), Else, ( "never" );
 "Result of inline If: <$result-scope>"; // Prints "inner"
 "After inline If: <$inline-test>"; // Global is unaffected by the shadow. Prints "outer"
+
+//= EITHER CHAIN BINDS THE SELECTED VALUE
+Loop for $conditional-either-case in [1, 2, 3, 4], (
+    $conditional-either-result: If $conditional-either-case either is 1, ("first"),
+        or is 2, ("second"),
+        or is 3, ("third"),
+        Otherwise, ("fallback");
+    "Bound <$conditional-either-result>";
+);
+
+//= ELSE IF CHAIN BINDS THE SELECTED VALUE
+Loop for $conditional-else-if-case in [1, 2, 3, 4], (
+    $conditional-else-if-result: If $conditional-else-if-case is 1, ("first"),
+        Else if $conditional-else-if-case is 2, ("second"),
+        Else if $conditional-else-if-case is 3, ("third"),
+        Else, ("fallback");
+    "Bound <$conditional-else-if-result>";
+);
+
+//= LATER BRANCHES PRESERVE SCOPE AND TYPE LOCKING
+$conditional-chain-scope: "outer";
+$conditional-chain-visits: 0;
+$conditional-chain-value: If False, (0),
+    Else if True, ($conditional-chain-scope: "inner"; $conditional-chain-visits + 1 :> $conditional-chain-visits; 42),
+    Else if True, (99);
+"Value <$conditional-chain-value>, visits <$conditional-chain-visits>, scope <$conditional-chain-scope>";
+$conditional-chain-value <: If False, (0), Else if True, (43);
+$conditional-chain-value <: If False, (0), Else if True, ("wrong type");
+$conditional-chain-value;
+
+//= A LATER PIPELINE BRANCH PASSES ITS VALUE TO THE NEXT STAGE
+2 then If $this either is 1, (10),
+    or is 2, (20),
+    Otherwise, (30)
+then ($this + 1) :> $conditional-chain-pipeline;
+$conditional-chain-pipeline;
+
+//= A MULTILINE LATER BRANCH CAN PRODUCE NO VALUE
+$conditional-chain-empty: If False, ("skipped"), Else if True, (
+    "Branch ran";
+    "Branch completed";
+);
+If not $conditional-chain-empty, ("No bound value");
+
+//= AN EXPLICIT RETURN IN A LATER BRANCH REACHES THE FUNCTION
+conditional-chain-return: (
+    If False, (0), Else if True, (
+        "Returning from a later branch";
+        return(42);
+    );
+    return(0);
+);
+conditional-chain-return();

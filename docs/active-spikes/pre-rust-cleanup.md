@@ -9,4 +9,4 @@ Two Enzo bubble-sort implementations run in the default interpreter regression s
 
 ## Open spike review
 - **[Project Workflows adoption](project-workflows-adoption.md).** Publication and clean recursive retrieval were verified for the recorded rollout. Fresh-client discovery remains the acceptance check. Verify that a fresh client pointed at an initialized checkout finds and follows Enzo's AGENTS instructions, the pinned skill, and the adopted policy index during ordinary project work.
-- **[Conditional expression values](conditional-expression-values.md).** The recorded bug still reproduces in both conditional forms. The first branch yields its value. A later match and the fallback print a value and leave the binding empty. The spike remains deferred while the intended behavior and when to fix it are reviewed.
+- **[Conditional expression values](conditional-expression-values.md).** Both conditional forms now bind the selected value, including later matches and the fallback. The fix and regressions are verified. Spike closure remains open for review.
