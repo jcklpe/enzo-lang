@@ -4,7 +4,7 @@ attention: live
 # Rust implementation of Enzo
 Continues from: docs/active-spikes/pre-rust-cleanup.md
 
-The root [language reference](../../README.md) and [shared conformance suite](../../tests/) define the target. The [Python implementation](../../implementations/python/) at `e95d72b` remains runnable as a behavioral reference. The [Rust library and CLI](../../implementations/rust/) use one crate. Files and the REPL share the lexer, parser, and runtime. The host receives expression values, explicit output, and diagnostics as separate events.
+The root [language reference](../../README.md) and [shared conformance suite](../../tests/) define the target for Rust. The [archived Python implementation](../../implementations/python/) represents Enzo at `e95d72b` and is verified with the fixtures and goldens from that commit. The [Rust library and CLI](../../implementations/rust/) use one crate. Files and the REPL share the lexer, parser, and runtime. The host receives expression values, explicit output, and diagnostics as separate events.
 
 ## Implementation
 The parser retains byte spans and reports errors while recovering at top-level lines and test titles. Anonymous function atoms capture lexical scopes in the session. Runtime Lists use copy-on-write storage so ordinary assignments and arguments behave like copies. An explicit reference points to a binding or property path. Method references retain a receiver for `$self`. The session can reuse uncaptured scope storage and reclaims unreachable captures at the end of a submission. Enzo's library and executable both forbid unsafe code.
@@ -24,6 +24,8 @@ Requiring `@(...)` makes deferral visible at the call site even when the callee 
 Aslan chose to make invocation timing visible at the call site. A callee's signature determines whether the argument is valid, while the argument's spelling determines whether its body runs during evaluation.
 
 The README first described the contextual rule in `1f010356` on June 27, 2025. Its wording was revised in `d02d41f2` on August 1, and the eager argument calculation example was added in `97fa4947` later that day. Running the Python source from August 31, 2025 (`099b5b1`) confirms that `@(...)` supplies a function and a plain inline atom is evaluated to its result before the parameter type check. The [Python call evaluator](../../implementations/python/src/evaluator.py) and [anonymous reference golden](../../tests/golden-files/anon-function-refs.golden.enzo) preserve that rule, and Rust carries it forward.
+
+Arguments that refer to a stored function have a separate compatibility difference. In the archived Python interpreter, `run-work($stored-action)` invokes the function before the parameter type check. Rust passes the stored function value. Both implementations pass the value with `run-work(@stored-action)`. The plain `$stored-action` case remains a candidate for the current conformance suite.
 
 ## Blueprint field validation
 Type and value presence are separate properties. `is Empty` checks for a missing value and `is Typeless` checks for a missing type. An omitted Blueprint field declared `weight: Number` is Empty and is Number. A plain `$weight: ;` is both Empty and Typeless. Binding its first value establishes the type, and clearing a binding preserves its type. [Language reference](../../README.md#empty-variables-null-undefined)

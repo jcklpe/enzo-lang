@@ -23,16 +23,16 @@ cargo clippy --locked --release --all-targets -- -D warnings
 cargo test --locked --release
 ```
 
-Build both executables with `cargo build --locked` and `cargo build --locked --release`. Run the [shared golden runner](../python/run_tests.py) from `implementations/python/` with the Python environment installed using `poetry install`.
+Build both executables with `cargo build --locked` and `cargo build --locked --release`. From the repository root, run the [shared golden runner](../../tests/run_tests.py) with Python 3's standard library.
 
 ```sh
-poetry run python run_tests.py --interpreter ../rust/target/debug/enzo
-poetry run python run_tests.py --interpreter ../rust/target/debug/enzo --all-standalone
-poetry run python run_tests.py --interpreter ../rust/target/release/enzo
-poetry run python run_tests.py --interpreter ../rust/target/release/enzo --all-standalone
+python3 tests/run_tests.py --interpreter implementations/rust/target/debug/enzo
+python3 tests/run_tests.py --interpreter implementations/rust/target/debug/enzo --all-standalone
+python3 tests/run_tests.py
+python3 tests/run_tests.py --all-standalone
 ```
 
-Pass `--interpreter` to check the current language suite. Its default run combines the core fixtures and runs seven isolated comparisons, including named arguments, required typed parameters, and empty and typeless bindings. The standalone flag runs all 30 fixtures with goldens in separate processes. Omit `--interpreter` to check the Python baseline against its original fixtures and the [historical Blueprint golden](../../tests/baselines/e95d72b/blueprints.golden.enzo).
+The runner defaults to the release Rust executable. It combines the core fixtures and runs seven isolated comparisons, including named arguments, required typed parameters, and empty and typeless bindings. The standalone flag runs all 30 fixtures with goldens in separate processes. The [archived Python suite](../python/run_tests.py) uses the fixtures and goldens from `e95d72b`.
 
 ## Benchmarks
 From the repository root, run the benchmark with the Poetry environment installed in `implementations/python/`.

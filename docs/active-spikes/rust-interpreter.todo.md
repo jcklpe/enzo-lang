@@ -27,7 +27,5 @@ The completion rerun also matched both benchmark workloads' output before timing
 - [x] Give the omitted Duck field the `Empty` rendering in the current goldens. Preserve the original Blueprint transcript for the Python baseline.
 - [x] Pass the generated and checked-in combined comparisons and all 30 standalone comparisons in Rust debug and release. Formatting, Clippy, and nine Rust tests pass. Python passes its generated baseline suite and all 27 baseline standalone comparisons.
 
-## Python parity before Rust-only development
-Running the Python executable against the current standalone suite exposes four mismatching modules. Python lacks named arguments and required typed parameters, and still needs the Empty and Typeless distinction and the matching Blueprint field behavior. A separate probe found that `run-work($stored-action)` passes a function in Rust and evaluates it before type checking in Python. Both accept `run-work(@stored-action)`. Resolve the intended stored-function argument rule with a shared fixture before declaring parity.
-
-Use the same current fixtures and goldens for both executables at the cutover, then retain Python at that checkpoint as a comparison implementation.
+## Rust development and the archived Python snapshot
+Python represents Enzo at `e95d72b`. Its runner uses the fixtures and goldens from that Git commit. Named arguments, required typed parameters, Empty and Typeless, and subsequent language changes belong to Rust's current suite.

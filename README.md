@@ -282,9 +282,9 @@ This design reduces paren noise while maintaining the power of function atoms fo
 #### Demand-driven function evaluation
 In Enzo, parentheses always create a function atom.
 
-If a function atom appears in a context that requires its value immediately (such as a top-level statement, an arithmetic operation, string interpolation, or as a value in a return statement), it is immediately invoked.
-If a function atom is being bound to a keyname as a variable, stored in a list, or passed as an argument to a function that expects a function, it is stored as a function object and only invoked when called.
-This is called demand-driven function atom evaluation.
+If a function atom appears in a context that requires its value immediately (such as a top-level statement, an arithmetic operation, string interpolation, or as a value in a return statement), it is immediately invoked. If a function atom is bound to a keyname or stored in a list, it is stored as a function object and invoked when called. This is called demand-driven function atom evaluation.
+
+A plain inline `(...)` argument runs before the call and supplies its result as the argument. Use `@(...)` to pass the inline function itself so the receiving function can invoke it.
 
 Demanded:
 - **Explicit invocation:**
@@ -308,6 +308,8 @@ Not demanded:
 - **Storage context:**
   - `$func: (2 * 2);` → stores function atom. The variable type of `$func` is Function.
   - `$list-of-funcs: [(2*2), (4*4)]` → stores function atoms as items in the list. The variable type of `$list-of-funcs.1` and `$list-of-funcs.2` is Function.
+- **Inline function reference:**
+  - `applyTwice(@(param $number: ; $number + 1), 7);` → passes the function atom to `applyTwice` to invoke.
 
 #### Forcing immediate evaluation with `!`
 Sometimes you want to force immediate evaluation in contexts where function atoms would normally be stored. Use the `!` sigil to override the default demand-driven behavior:
@@ -341,12 +343,19 @@ $temp: 12; // This doesn't create an error because the temp scope hasn't leaked 
 ```
 
 ### Empty variables (null, undefined)
-A variable can be created that is empty.
-```javascript!
-   $x: ;
-```
+A binding is `Empty` when it has no value. It is `Typeless` when it has no type. Every typeless binding is empty, and a binding with a declared type can be empty while it waits for a value.
 
-It has no type.
+```javascript!
+$x: ;
+$x is Empty;       // True
+$x is Typeless;    // True
+
+Package: <[weight: Number]>;
+$package: Package[];
+$package.weight is Empty;       // True
+$package.weight is Typeless;    // False
+$package.weight is Number;      // True
+```
 
 ## Variable Rebinding
 When a variable has already been declared, but it's value is reasigned it can be done like so:
@@ -357,7 +366,7 @@ $dog-name <: "Fluffy";
 ```
 
 ### Filling empty values
-When an empty variable is initially created, it has no type. The first non-empty value bound to it locks it into that type.
+The first value bound to a typeless variable establishes its type. Filling a typed empty binding requires a value of its existing type. Rebinding to `Empty` clears the value and preserves any established type.
 ```javascript!
 $x: ;
 // $x has no value or type
@@ -368,6 +377,11 @@ $x <: 5;
 $x <: 6 // totally fine to rebind this variable with a new Number value.
 $x <: "five"
 // ❌ error: cannot bind Text to a Number type variable
+
+$x <: Empty;
+$x is Number;   // True
+$x is Empty;    // True
+$x is Typeless; // False
 ```
 
 ## Variable Invocation
@@ -428,6 +442,10 @@ function-example2($third-number<: 2, $second-number<: 3);
 function-example2();
 // returns error, due to missing arguments
 ```
+
+In a call, `$name <: value` supplies an argument for that parameter. Named arguments can appear in any order. When a call mixes the two forms, positional arguments bind from the first declared parameter in order, and named arguments bind to their declared names. Each parameter can receive one argument. Argument expressions are evaluated in the order written at the call site.
+
+`param $third-number: Number: ;` declares a required Number parameter. `param $second-number: ;` requires an argument without declaring a type. A declaration such as `param $first-number: 1;` supplies a default and infers Number from that default.
 
 Functions like all other variables are also passed by copy/value:
 ```javascript!
@@ -656,6 +674,8 @@ Custom types let you define your own data structures in Enzo, providing clarity,
 
 ### Blueprint (class/interface/struct/product type)
 Blueprints are reusable templates in Enzo used to instantiate multiple similar objects or data structures. They clearly define the shape, properties, and default values for these structures, enabling organized, type-safe, and repeatable object creation.
+
+A field declaration like `weight: Number` gives every instance a Number field. An instance can omit that field's value. The field starts empty, and both construction values and later writes must satisfy its declared type. A field with a default such as `weight: 0` starts with that value.
 
 Simple example of creating two goblins with different positions on the board:
 ```javascript!
@@ -1056,6 +1076,8 @@ If $x is Monster.Goblin, (
 );
 ```
 
+`is Number` tests the binding's type, including when a Number field has no value. Use `is Empty` to test for a missing value and `is Typeless` to test for a missing type.
+
 ##### less than
 `less than` is a comparison word that checks if a Number is less than another Number.
 
@@ -1432,8 +1454,11 @@ then $this.3;       // index into the result
 6. dataflow operators (`then`, `$this`)
 7. comparison operators (`is`, `not`, `is not`, `less than`, `greater than`, `at most`, `at least` )
 8. logical operators (`and`, `or`)
-## Python implementation
-The original Python implementation is in [`implementations/python/`](implementations/python/). The [shared language fixtures and golden outputs](tests/) live at the repository root. From the root, install the Python environment and run the default suite:
+## Rust implementation
+The [Rust interpreter](implementations/rust/README.md) implements the current language and runs the [shared conformance suite](tests/).
+
+## Archived Python implementation
+The original [Python interpreter](implementations/python/) is a runnable snapshot of Enzo at `e95d72b`. Its suite loads the fixtures and goldens from that commit. Language development continues in Rust. To run the archived suite from a Git checkout containing the snapshot commit:
 
 ```sh
 cd implementations/python
