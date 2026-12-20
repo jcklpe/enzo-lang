@@ -1,0 +1,29 @@
+//= REQUIRED NUMBER PARAMETERS ACCEPT NUMBERS WITHOUT A DEFAULT
+6
+5.5
+8
+//= REQUIRED TYPED PARAMETERS REJECT MISSING AND WRONG-TYPE ARGUMENTS
+error: missing necessary params
+	double-weight();
+error: expected argument is a Number atom, not a Text atom
+	double-weight("heavy");
+6
+//= EXPLICIT TYPES AND INFERRED DEFAULTS WORK TOGETHER
+"Oslo: 4 kg"
+"Oslo: 4 lb"
+error: expected argument is a Text atom, not a Number atom
+	package-label(4, "Oslo");
+//= REQUIRED TYPED PARAMETERS CHECK THE VALUE OF AN EXPLICIT REFERENCE
+4
+4
+error: expected argument is a Number atom, not a Text atom
+	add-weight(@description);
+"heavy"
+//= A BLUEPRINT NAME CAN BE A PARAMETER TYPE
+5
+error: expected argument is a Package atom, not a List atom
+	read-package-weight([$weight: 5]);
+//= A FUNCTION PARAMETER STILL USES EXPLICIT FUNCTION REFERENCES
+10
+error: expected argument is a Function atom, not a Number atom
+	run-calculation((5 * 2));

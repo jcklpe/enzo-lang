@@ -2,6 +2,7 @@
 Canonical coordination index for workflow maintenance, deferred spikes and the retained language roadmap. Browse language sketches in [`docs/syntax-explorations/`](docs/syntax-explorations/). Inclusion here does not authorize implementation or reactivate deferred work.
 
 ## Active work
+- **Rust interpreter** — [design and decisions](docs/active-spikes/rust-interpreter.md) · [tasks and verification](docs/active-spikes/rust-interpreter.todo.md).
 - **Cleanup before Rust exploration** — [scope and open spike review](docs/active-spikes/pre-rust-cleanup.md) · [tasks and verification](docs/active-spikes/pre-rust-cleanup.todo.md).
 
 ## Completed work

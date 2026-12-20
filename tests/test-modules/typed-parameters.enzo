@@ -1,0 +1,45 @@
+//= REQUIRED NUMBER PARAMETERS ACCEPT NUMBERS WITHOUT A DEFAULT
+double-weight: (param $weight: Number: ; $weight * 2);
+double-weight(3);
+double-weight(2.75);
+double-weight($weight <: 4);
+
+//= REQUIRED TYPED PARAMETERS REJECT MISSING AND WRONG-TYPE ARGUMENTS
+double-weight();
+double-weight("heavy");
+double-weight(3);
+
+//= EXPLICIT TYPES AND INFERRED DEFAULTS WORK TOGETHER
+package-label: (
+    param $destination: Text: ;
+    param $weight: Number: ;
+    param $unit: "kg";
+    return("<$destination>: <$weight> <$unit>");
+);
+package-label($weight <: 4, $destination <: "Oslo");
+package-label("Oslo", 4, $unit <: "lb");
+package-label(4, "Oslo");
+
+//= REQUIRED TYPED PARAMETERS CHECK THE VALUE OF AN EXPLICIT REFERENCE
+add-weight: (
+    param $weight: Number: ;
+    $weight <: $weight + 1;
+    return($weight);
+);
+$package-weight: 3;
+add-weight(@package-weight);
+$package-weight;
+$description: "heavy";
+add-weight(@description);
+$description;
+
+//= A BLUEPRINT NAME CAN BE A PARAMETER TYPE
+Package: <[weight: Number]>;
+read-package-weight: (param $package: Package: ; $package.weight);
+read-package-weight(Package[$weight: 5]);
+read-package-weight([$weight: 5]);
+
+//= A FUNCTION PARAMETER STILL USES EXPLICIT FUNCTION REFERENCES
+run-calculation: (param $calculation: Function: ; $calculation());
+run-calculation(@(5 * 2));
+run-calculation((5 * 2));

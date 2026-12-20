@@ -572,7 +572,7 @@
         },
         {
           "name": "meta.type-check.empty.enzo",
-          "match": "\\b(is)\\s+(Empty)\\b",
+          "match": "\\b(is)\\s+(Empty|Typeless)\\b",
           "captures": {
             "1": {
               "name": "keyword.control.flow.enzo"
@@ -811,7 +811,7 @@
         },
         {
           "name": "constant.language.empty.enzo",
-          "match": "\\b(?:Empty)\\b"
+          "match": "\\b(?:Empty|Typeless)\\b"
         },
         {
           "name": "support.type.number.enzo",

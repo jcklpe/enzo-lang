@@ -1,0 +1,69 @@
+//= AN EMPTY BINDING CAN ALSO BE TYPELESS
+$unbound: ;
+$unbound is Empty;
+$unbound is Typeless;
+$unbound is Number;
+$unbound <: 0;
+$unbound is Empty;
+$unbound is Typeless;
+$unbound is Number;
+
+//= AN OMITTED BLUEPRINT FIELD HAS A TYPE AND NO VALUE
+Package: <[weight: Number, label: Text, pieces: 0]>;
+$shipment: Package[];
+$shipment;
+$shipment.weight is Empty;
+$shipment.weight is Typeless;
+$shipment.weight is Number;
+$shipment.label is Text;
+$shipment.pieces is Empty;
+
+//= A DECLARED TYPE CONSTRAINS CONSTRUCTION AND THE FIRST FILL
+Package[$weight: "heavy"];
+$shipment.weight <: "heavy";
+$shipment.weight is Empty;
+$shipment.weight <: 2.5;
+$shipment.weight is Empty;
+$shipment.weight;
+Package[$weight: 3];
+
+//= EXPLICIT REFERENCES AND EMPTY REBINDINGS PRESERVE THE FIELD TYPE
+$alias: @shipment.weight;
+$alias <: Empty;
+$shipment.weight is Empty;
+$alias is Typeless;
+$alias is Number;
+$alias <: "heavy";
+$alias <: 7;
+$shipment.weight;
+
+//= A TYPED EMPTY FIELD CAN BE REFERENCED AT CONSTRUCTION
+$waiting: Package[];
+$shared: Package[$weight: @waiting.weight];
+$shared.weight is Empty;
+$shared.weight is Typeless;
+$waiting.weight <: 6;
+$shared.weight;
+
+//= CLEARING AN INFERRED BINDING PRESERVES ITS TYPE
+$unbound <: Empty;
+$unbound is Empty;
+$unbound is Typeless;
+$unbound is Number;
+$unbound <: "heavy";
+$unbound <: 4;
+$unbound;
+
+//= LIST SHAPES ARE DECLARATIONS
+Coordinate: <[point: [Number, Number]]>;
+$coordinate: Coordinate[];
+$coordinate.point is Empty;
+$coordinate.point is List;
+Coordinate[$point: [1, "north"]];
+$coordinate.point <: [1, 2];
+$coordinate.point;
+$northing: 4;
+$coordinate.point <: [@northing, 2];
+$coordinate.point.1;
+$northing <: 5;
+$coordinate.point.1;

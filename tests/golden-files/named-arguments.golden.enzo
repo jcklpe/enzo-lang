@@ -1,0 +1,23 @@
+//= NAMED ARGUMENTS CAN APPEAR IN ANY ORDER
+21
+21
+//= NAMED ARGUMENTS USE DEFAULTS AND CAN MIX WITH POSITIONAL ARGUMENTS
+7
+15
+15
+//= NAMED ARGUMENTS EVALUATE IN THE CALLER IN SOURCE ORDER
+21
+943
+42
+//= INVALID NAMED ARGUMENTS REPORT THE PARAMETER AND RECOVER
+error: unknown named argument '$unknown'
+	shipping-price($weight <: 3, $unknown <: 4);
+error: argument '$weight' was supplied more than once
+	shipping-price($weight <: 3, $weight <: 4);
+error: argument '$weight' was supplied more than once
+	shipping-price(3, $weight <: 4);
+error: missing necessary params
+	shipping-price($base <: 9);
+error: expected argument is a Number atom, not a Text atom
+	shipping-price($weight <: 3, $rate <: "fast");
+15

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import difflib
 import re
 import subprocess
@@ -15,6 +16,7 @@ ACTUAL_MARK = '✖'
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEST_DIR = SCRIPT_DIR.parents[1] / "tests"
+BASELINE_GOLDEN_DIR = TEST_DIR / "baselines" / "e95d72b"
 
 # Block delimiter for titles
 DELIM_RE = re.compile(r'^//= *(.*)$', re.MULTILINE)
@@ -91,12 +93,18 @@ COMBINED_MODULES = (
     "misc",
 )
 STANDALONE_MODULES = ("classic-algos", "classic-algos-new", "semicolons", "fatal")
+POST_PYTHON_BASELINE_MODULES = ("named-arguments", "typed-parameters", "empty-and-typeless")
 
 
-def module_paths(module):
+def module_paths(module, baseline):
+    golden_name = f"{module}.golden.enzo"
+    golden = TEST_DIR / "golden-files" / golden_name
+    baseline_golden = BASELINE_GOLDEN_DIR / golden_name
+    if baseline and baseline_golden.is_file():
+        golden = baseline_golden
     return (
         TEST_DIR / "test-modules" / f"{module}.enzo",
-        TEST_DIR / "golden-files" / f"{module}.golden.enzo",
+        golden,
     )
 
 
@@ -104,9 +112,9 @@ def combine_files(paths):
     return "\n\n".join(normalize_output(path.read_text()).rstrip() for path in paths) + "\n"
 
 
-def compare_output(test_file, expected, label):
+def compare_output(test_file, expected, label, command):
     proc = subprocess.run(
-        ["poetry", "run", "enzo", str(test_file)],
+        [*command, str(test_file)],
         cwd=SCRIPT_DIR,
         capture_output=True,
         text=True,
@@ -160,15 +168,15 @@ def display_block(block):
     return lines
 
 
-def run_module(module):
-    test_file, golden_file = module_paths(module)
+def run_module(module, command, baseline):
+    test_file, golden_file = module_paths(module, baseline)
     if not test_file.is_file():
         raise FileNotFoundError(f"Test file not found: {test_file}")
-    return compare_output(test_file, golden_file.read_text(), f"tests/test-modules/{test_file.name}")
+    return compare_output(test_file, golden_file.read_text(), f"tests/test-modules/{test_file.name}", command)
 
 
-def run_combined_suite():
-    test_files, golden_files = zip(*(module_paths(module) for module in COMBINED_MODULES))
+def run_combined_suite(command, baseline):
+    test_files, golden_files = zip(*(module_paths(module, baseline) for module in COMBINED_MODULES))
     source = combine_files(test_files)
     expected = combine_files(golden_files)
     # Keep relative includes based in tests/ and leave the checked-in fixtures intact.
@@ -176,27 +184,43 @@ def run_combined_suite():
     try:
         with combined:
             combined.write(source)
-        return compare_output(combined.name, expected, "tests/combined-tests.enzo")
+        return compare_output(combined.name, expected, "tests/combined-tests.enzo", command)
     finally:
         Path(combined.name).unlink()
 
 
 def main():
-    args = sys.argv[1:]
-    if args in (["-h"], ["--help"]):
-        print("Usage: ./run_tests.py [module_name]")
-        return 0
-    if len(args) > 1:
-        print("Usage: ./run_tests.py [module_name]", file=sys.stderr)
-        return 1
+    parser = argparse.ArgumentParser(description="Compare an Enzo executable against the shared golden suite.")
+    parser.add_argument("--interpreter", type=Path, help="path to an Enzo executable for the current language suite")
+    parser.add_argument("module", nargs="?", help="run one standalone fixture")
+    parser.add_argument("--all-standalone", action="store_true", help="run all standalone goldens for the selected suite")
+    args = parser.parse_args()
+    if args.module and args.all_standalone:
+        parser.error("choose one module or --all-standalone")
+    baseline = args.interpreter is None
+    command = ["poetry", "run", "enzo"] if baseline else [str(args.interpreter.resolve())]
 
     try:
-        if args:
-            return 0 if run_module(args[0]) else 1
+        if args.module:
+            return 0 if run_module(args.module, command, baseline) else 1
+        if baseline:
+            print(color_info(f"Python baseline predates: {', '.join(POST_PYTHON_BASELINE_MODULES)}."))
+        if args.all_standalone:
+            modules = sorted(
+                path.name.removesuffix(".golden.enzo")
+                for path in (TEST_DIR / "golden-files").glob("*.golden.enzo")
+            )
+            if baseline:
+                modules = [module for module in modules if module not in POST_PYTHON_BASELINE_MODULES]
+            results = [run_module(module, command, baseline) for module in modules]
+            return 0 if results and all(results) else 1
 
-        combined_passed = run_combined_suite()
+        combined_passed = run_combined_suite(command, baseline)
         # Keep the overlapping bubble sort names and the diagnostic fixtures in separate processes.
-        standalone_passed = [run_module(module) for module in STANDALONE_MODULES]
+        modules = STANDALONE_MODULES
+        if not baseline:
+            modules += POST_PYTHON_BASELINE_MODULES
+        standalone_passed = [run_module(module, command, baseline) for module in modules]
         return 0 if combined_passed and all(standalone_passed) else 1
     except OSError as exc:
         print(color_error(f"❗ {exc}"), file=sys.stderr)

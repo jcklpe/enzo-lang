@@ -1,0 +1,49 @@
+//= AN EMPTY BINDING CAN ALSO BE TYPELESS
+True
+True
+False
+False
+False
+True
+//= AN OMITTED BLUEPRINT FIELD HAS A TYPE AND NO VALUE
+Package[$weight: Empty, $label: Empty, $pieces: 0]
+True
+False
+True
+True
+False
+//= A DECLARED TYPE CONSTRAINS CONSTRUCTION AND THE FIRST FILL
+error: field '$weight' expects Number, got Text
+	Package[$weight: "heavy"];
+error: cannot bind Text to Number
+	$shipment.weight <: "heavy";
+True
+False
+2.5
+Package[$weight: 3, $label: Empty, $pieces: 0]
+//= EXPLICIT REFERENCES AND EMPTY REBINDINGS PRESERVE THE FIELD TYPE
+True
+False
+True
+error: cannot bind Text to Number
+	$alias <: "heavy";
+7
+//= A TYPED EMPTY FIELD CAN BE REFERENCED AT CONSTRUCTION
+True
+False
+6
+//= CLEARING AN INFERRED BINDING PRESERVES ITS TYPE
+True
+False
+True
+error: cannot bind Text to Number
+	$unbound <: "heavy";
+4
+//= LIST SHAPES ARE DECLARATIONS
+True
+True
+error: field '$point' expects [Number, Number], got [Number, Text]
+	Coordinate[$point: [1, "north"]];
+[1, 2]
+4
+5

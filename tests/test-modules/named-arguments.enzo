@@ -1,0 +1,38 @@
+//= NAMED ARGUMENTS CAN APPEAR IN ANY ORDER
+shipping-price: (
+    param $weight: ;
+    param $rate: 2;
+    param $base: 1;
+    return($weight * $rate + $base);
+);
+shipping-price(3, 4, 9);
+shipping-price($base <: 9, $rate <: 4, $weight <: 3);
+
+//= NAMED ARGUMENTS USE DEFAULTS AND CAN MIX WITH POSITIONAL ARGUMENTS
+shipping-price($weight <: 3);
+shipping-price(3, $base <: 9);
+shipping-price($base <: 9, 3);
+
+//= NAMED ARGUMENTS EVALUATE IN THE CALLER IN SOURCE ORDER
+$rate: 42;
+$seen: 0;
+record-argument: (
+    param $digit: ;
+    $seen <: $seen * 10 + $digit;
+    return($digit);
+);
+shipping-price(
+    $base <: record-argument(9),
+    $rate <: record-argument(4),
+    $weight <: record-argument(3),
+);
+$seen;
+$rate;
+
+//= INVALID NAMED ARGUMENTS REPORT THE PARAMETER AND RECOVER
+shipping-price($weight <: 3, $unknown <: 4);
+shipping-price($weight <: 3, $weight <: 4);
+shipping-price(3, $weight <: 4);
+shipping-price($base <: 9);
+shipping-price($weight <: 3, $rate <: "fast");
+shipping-price($weight <: 3, $base <: 9);

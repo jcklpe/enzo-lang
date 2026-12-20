@@ -486,7 +486,7 @@ Goblin[$health-points: 110, $position: [15, 10], $attacks: [$bite: 55, $torch: 3
 
 //= BLUEPRINT COMPOSITION ──────────────────────────────────────────────────
 [10, 5, 0]
-Duck[$position: [10, 5, 5], $wings: "true", $fly: <function ($z-position-movement) multiline=True>, $lives-near-water: "Text", $swim: <function ($x-position-movement, $y-position-movement) multiline=True>]
+Duck[$position: [10, 5, 5], $wings: "true", $fly: <function ($z-position-movement) multiline=True>, $lives-near-water: Empty, $swim: <function ($x-position-movement, $y-position-movement) multiline=True>]
 5
 "true"
 
