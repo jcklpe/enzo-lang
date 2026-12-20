@@ -1,24 +1,10 @@
 # enzo-lang
 
-![image](https://hackmd.io/_uploads/BJTFqAWVex.png)
-
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jcklpe/enzo-lang/blob/master/implementations/python/demo.ipynb)
-
-Code is the ultimate user interface. It is the final user interface on which all other user interfaces are built. So I think it’s interesting to explore this space as a UX designer.
-
-Back around 2018-2020 I was taking online courses on programming. I'd get frustrated, confused, or find a particular way of doing things ugly. I needed a creative outlet, so I would vent that frustration by writing this syntax sketch of my own fantasy language. Writing it helped me better focus on and understand the things I was learning in my course. I had no intention of implementing this language syntax. But now I have implemented it! (a toy interpreter in the Python runtime using a custom AST, parser, evaluator, REPL CLI, and file runner with a vscode syntax highlighting plugin.)
-
-I'd love feedback but keep in mind this is basically a kid drawing racecars and wishing to be Batman. I don't pretend that this language is anything more than a sort of weird art project. I'm doing this for my own enjoyment and to help me better understand programming. This language will never be used in the real world, and I don't think I'll be making much it myself anytime soon. I don't make any claim that it better designed, or superior to any existing language, aesthetic or otherwise.
-
-Instead it is just an expression of perspective. I like this syntax. It makes sense to me. Designing it, and then engaging with it's implementation taught me a lot about programming, ironic in a project where the vast majority of code was implemented via LLM assistance.
-
-Also want to give a shout out to the ["Quorum Language Project"](https://quorumlanguage.com/) for opening my eyes to the intersection between UX practice and syntax design. One reason why I make the art project distinction is that Quorum seeks to apply the empirical method to finding out how different syntax features measurably effect performance on programming benchmarks. Enzo does not. It is merely a toy I used to learn more about programming.
-
 ## Comments
 ```javascript!
 // single line comment, will not appear in final output. This allows you to write things in the source code for you to read and help remember what stuff does.
 /' block comment, the use of single quote has better keyboard ergonomics than the star symbol typically used '/
-//= Test case title commment. Used for breaking up test cases as part of the automated regression testing and will appear on the frontend to the user.
+//= Title comment. Appears in the output.
 ```
 
 ## Atoms
@@ -290,7 +276,7 @@ Demanded:
 - **Explicit invocation:**
   - `$func();` → evaluates function when invoked.
 - **Top-level context:**
-  - `(2 * 2);` at the top level of a file or entered into the CLI directly → evaluates function returning 4.
+  - `(2 * 2);` at the top level → evaluates the function and produces 4.
 - **Arithmetic context:**
   - `$result: (x + y) * 2;` → evaluates function, then multiplies. The variable type of `$result` is Number.
 - **Function argument context:**
@@ -1436,7 +1422,7 @@ then $this.3;       // index into the result
 - No method chaining. Functions remain standalone and there's no overloading of dot notation for list property access and piping stuff together.
 - Clear data-flow. You always read top-to-bottom, left-to-right.
 
-# Misc implementation details
+## Evaluation and scope
 1. Enzo is expression oriented rather than statement oriented.
 2. Enzo is static (lexical) scoped.
 3. Enzo **does not** use parentheses for the dual purpose of groupings and code blocks. All parentheses are anon-functions/expression-blocks/code-blocks, however you want to phrase it (in Enzo we call these function atoms). In this way Enzo is a lot like LISP. There is no meaningful distinction between `(10 + 2)` and `($x + 4)`.
@@ -1454,26 +1440,3 @@ then $this.3;       // index into the result
 6. dataflow operators (`then`, `$this`)
 7. comparison operators (`is`, `not`, `is not`, `less than`, `greater than`, `at most`, `at least` )
 8. logical operators (`and`, `or`)
-## Rust implementation
-The [Rust interpreter](implementations/rust/README.md) implements the current language and runs the [shared conformance suite](tests/).
-
-## Archived Python implementation
-The original [Python interpreter](implementations/python/) is a runnable snapshot of Enzo at `e95d72b`. Its suite loads the fixtures and goldens from that commit. Language development continues in Rust. To run the archived suite from a Git checkout containing the snapshot commit:
-
-```sh
-cd implementations/python
-poetry install
-poetry run python run_tests.py
-```
-
-Pass a module name to run a standalone comparison, for example `poetry run python run_tests.py conditional-assignment`. The historical scripts in the Python implementation's `debugging/` folder document earlier experiments and may refer to paths from those checkouts.
-
-## VS Code highlighting
-The [TextMate grammar](syntax/textmate/enzo.tmLanguage.json) is shared syntax tooling. The [VS Code extension](enzo-vscode/) copies that grammar into its package during preparation. From `enzo-vscode/`, run `npm run prepare` before using the extension from a checkout. Packaging with `vsce package` runs preparation automatically.
-
-## Project Workflows
-Project procedures live in the pinned `project-workflows/` submodule at an exact detached shared-source pin, with settings in `docs/workflow.toml`. Read [AGENTS.md](AGENTS.md) for current instructions and [workflow.toml](docs/workflow.toml) for project settings. The [adoption archive](docs/archive/project-workflows-adoption.md) records the rollout and the fresh-client check. Existing syntax sketches, the roadmap retained in [TODO.md](TODO.md), and deferred spike notes keep their current meaning; installing workflows does not resume them.
-
-For local collaborator setup, use the adopted [Get started guidance](project-workflows/README.md#get-started). Start contribution work with [Coordinate Project Contribution](project-workflows/coordinate-project-contribution/SKILL.md); each agent keeps its own spike and follows this project’s existing scope and review rules.
-
-Initialize the recorded workflow revision with `git submodule update --init -- project-workflows`. The canonical [work index](TODO.md) links the current work, archived spikes, and retained language roadmap. Client discovery and service access are separate from restoring these files.

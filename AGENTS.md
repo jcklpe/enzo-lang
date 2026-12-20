@@ -13,6 +13,15 @@ This repository adopts the complete [Project Workflows](project-workflows/README
 
 Use [Coordinate Project Contribution](project-workflows/coordinate-project-contribution/SKILL.md) to start contribution and review work under this project’s existing human direction. Each agent keeps its own spike; a branch may carry several spikes/issues and later reviews. Existing privacy, validation and publication rules remain authoritative.
 
+### Local collaborator setup
+From the repository root, initialize the pinned workflow submodule.
+
+```sh
+git submodule update --init -- project-workflows
+```
+
+Follow the [collaborator setup guide](project-workflows/README.md#join-an-existing-project) for your client. The [adoption archive](docs/archive/project-workflows-adoption.md) records the rollout.
+
 ## Tests and golden files
 Get Aslan's explicit approval before changing a test case or golden file, including corrections to stale or invalid expectations. Use the [Python interpreter instructions](implementations/python/AGENTS.md) when working on that implementation or running its tests.
 
