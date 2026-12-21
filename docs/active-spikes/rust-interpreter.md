@@ -11,6 +11,9 @@ The parser retains byte spans and reports errors while recovering at top-level l
 
 Numbers use machine integers on the common path and promote to arbitrary-precision integers as needed. Decimals and division use double precision. Integer comparisons against decimals account for precision loss before comparing. The interpreter reports resource limits such as recursive call depth as guest diagnostics.
 
+## File execution and transcripts
+File execution sends expression output to stdout, reports the first language diagnostic on stderr, and exits unsuccessfully without evaluating later expressions. The REPL continues to recover after errors. The shared suite runs Rust with `--transcript` so it can compare titles, values, and diagnostics in order. Both modes use the same parser and evaluator. Script arguments, stdin as program data, and interactive editing are separate CLI decisions.
+
 ## Call semantics
 Aslan confirmed the [function invocation syntax](../../README.md#function-invocation) for named arguments and required parameters with an explicit type. Rust supports both, with separate [named-argument](../../tests/test-modules/named-arguments.enzo) and [typed-parameter](../../tests/test-modules/typed-parameters.enzo) fixtures. Python at `e95d72b` is the compatibility baseline for the earlier cases. Positional arguments fill parameters in declaration order and named arguments bind by name, with expressions evaluated in call-site order. Each parameter can be supplied once.
 

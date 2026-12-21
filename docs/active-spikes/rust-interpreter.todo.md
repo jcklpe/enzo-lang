@@ -34,3 +34,8 @@ Python represents Enzo at `e95d72b`. Its runner uses the fixtures and goldens fr
 - [x] Remove the Rust `print` builtin. Verify that a bare Text expression produces output and that calling an undefined `print` produces a diagnostic. The original Rust release build accepted the call.
 - [x] Apply the [function invocation rule](../../README.md#function-invocation) to arguments. The [function fixture](../../tests/test-modules/functions.enzo) verifies all three invocation forms and retains the existing reference case. The original Rust build passed a Function for `adder($double)` and failed the new comparison. Both corrected builds match the golden.
 - [x] Exercise host output through bare expressions in the Rust engine tests. Formatting, Clippy, all nine Rust tests, the generated combined suite, and all 30 standalone comparisons pass in debug and release.
+
+## File runner status and diagnostics
+- [x] Verify that normal file execution stops on its first syntax, runtime, or missing-include diagnostic. Both debug and release write the diagnostic to stderr and exit with status 1. The original release build reported runtime errors on stdout, continued, and returned status 0.
+- [x] Keep error recovery in the REPL and add transcript mode for shared golden comparisons. The combined suite and all 30 standalone fixtures pass in debug and release with their existing expectations.
+- [x] Run the CLI checks through the shared Enzo suite. It covers REPL recovery, relative includes in transcript mode, and stdout, stderr, and exit status in ordinary file mode. Rust embedding API tests live in the implementation crate.

@@ -7,7 +7,7 @@ import subprocess
 import sys
 from itertools import zip_longest
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 # Use these for diff output instead of '+' and '-'
 EXPECTED_MARK = '✔'
@@ -214,28 +214,111 @@ def run_suite(test_dir, command, args, combined, standalone, cwd):
         return 1
 
 
+def check_cli(label, command, cwd, *, stdout, stderr="", status=0, source=None):
+    try:
+        result = subprocess.run(
+            command, cwd=cwd, input=source, capture_output=True, text=True, timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(highlight(f"❌ {label}: {exc}", "31"))
+        return False
+
+    actual = result.returncode, result.stdout, result.stderr
+    expected = status, stdout, stderr
+    if actual == expected:
+        print(highlight(f"✅ {label}", "94"))
+        return True
+
+    print(highlight(f"❌ {label}", "31"))
+    for field, want, got in zip(("exit status", "stdout", "stderr"), expected, actual):
+        if want != got:
+            print(f"  {field}: expected {want!r}, got {got!r}")
+    return False
+
+
+def run_cli_checks(executable, transcript_command, cwd):
+    repl_passed = check_cli(
+        "REPL keeps a session and recovers after a syntax error",
+        [str(executable)],
+        cwd,
+        source=""")
+$x: 4;
+f: (
+    param $n: ;
+    return($x + $n);
+);
+f(2);
+[9, 7] then $this.2;
+""",
+        stdout="error: unmatched parenthesis\n\t)\n6\n7\n",
+    )
+    with TemporaryDirectory(prefix="enzo-cli-") as directory:
+        root = Path(directory)
+        (root / "nested").mkdir()
+        includes = root / "includes.enzo"
+        includes.write_text(
+            "@include nested/library.enzo\n@include nested/library.enzo\n"
+            "@include absent.enzo\n$number;\n"
+        )
+        (root / "nested/library.enzo").write_text(
+            "@include ../includes.enzo\n/'\n@include commented-out.enzo\n'/\n$number: 42;\n"
+        )
+        includes_passed = check_cli(
+            "Transcript resolves relative includes, skips repeats, and recovers",
+            [*transcript_command, str(includes)],
+            cwd,
+            stdout="error: included file not found: absent.enzo\n\t@include absent.enzo\n42\n",
+        )
+
+        failing = root / "failing.enzo"
+        failing.write_text('"before";\nmissing-function();\n"after";\n')
+        script_passed = check_cli(
+            "File execution reports its first error on stderr and exits unsuccessfully",
+            [str(executable), str(failing)],
+            cwd,
+            stdout='"before"\n',
+            stderr="error: undefined variable\n\tmissing-function();\n",
+            status=1,
+        )
+    return repl_passed and includes_passed and script_passed
+
+
 def parse_arguments(description):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--interpreter", type=Path, help="path to an executable for the current language suite")
+    parser.add_argument(
+        "--interpreter-arg",
+        action="append",
+        default=[],
+        help="argument to pass to a custom interpreter before the fixture path",
+    )
     parser.add_argument("module", nargs="?", help="run one standalone fixture")
     parser.add_argument("--all-standalone", action="store_true", help="run all standalone goldens in separate processes")
     args = parser.parse_args()
     if args.module and args.all_standalone:
         parser.error("choose one module or --all-standalone")
+    if args.interpreter_arg and not args.interpreter:
+        parser.error("--interpreter-arg requires --interpreter")
     return args
 
 
 def run_current(args):
     executable = (args.interpreter or RUST_EXECUTABLE).resolve()
-    return run_suite(
+    transcript_args = args.interpreter_arg if args.interpreter else ["--transcript"]
+    command = [str(executable), *transcript_args]
+    suite_status = run_suite(
         TEST_DIR,
-        [str(executable)],
+        command,
         args,
         CURRENT_COMBINED_MODULES,
         CURRENT_STANDALONE_MODULES,
         TEST_DIR.parent,
     )
+    if args.module or args.all_standalone:
+        return suite_status
+    cli_passed = run_cli_checks(executable, command, TEST_DIR.parent)
+    return 0 if suite_status == 0 and cli_passed else 1
 
 
 if __name__ == "__main__":
-    sys.exit(run_current(parse_arguments("Compare the current Enzo implementation with the shared goldens.")))
+    sys.exit(run_current(parse_arguments("Check the current Enzo implementation against the shared goldens and CLI contract.")))

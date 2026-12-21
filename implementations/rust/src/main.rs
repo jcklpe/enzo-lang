@@ -12,7 +12,7 @@ use enzo::{Diagnostic, DiagnosticExcerpt, Event, Session, file_includes, parse};
 
 fn main() -> ExitCode {
     match run() {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(status) => status,
         Err(err) if err.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
         Err(err) => {
             eprintln!("enzo: {err}");
@@ -21,15 +21,23 @@ fn main() -> ExitCode {
     }
 }
 
-fn run() -> io::Result<()> {
+fn run() -> io::Result<ExitCode> {
     let mut args = env::args_os().skip(1);
     let Some(file) = args.next() else {
-        return repl();
+        return repl().map(|()| ExitCode::SUCCESS);
     };
     if file == "--help" || file == "-h" {
-        println!("Usage: enzo [file.enzo]");
-        return Ok(());
+        println!("Usage: enzo [file.enzo]\n       enzo --transcript file.enzo");
+        return Ok(ExitCode::SUCCESS);
     }
+    let transcript = file == "--transcript";
+    let file = if transcript {
+        args.next().ok_or_else(|| {
+            io::Error::new(io::ErrorKind::InvalidInput, "--transcript requires a file")
+        })?
+    } else {
+        file
+    };
     if args.next().is_some() {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
@@ -40,7 +48,12 @@ fn run() -> io::Result<()> {
     let file = Path::new(&file).canonicalize()?;
     expand_file(&file, &mut HashSet::new(), &mut source, 0)?;
     let mut output = io::stdout().lock();
-    execute(&source, &mut Session::new(), &mut output)
+    if transcript {
+        execute(&source, &mut Session::new(), &mut output)?;
+        Ok(ExitCode::SUCCESS)
+    } else {
+        execute_script(&source, &mut output, &mut io::stderr().lock())
+    }
 }
 
 fn expand_file(
@@ -76,17 +89,50 @@ fn execute(source: &str, session: &mut Session, output: &mut impl Write) -> io::
     render(source, &parse(source), session, output)
 }
 
+enum ScriptFailure {
+    Diagnostic,
+    Write(io::Error),
+}
+
+fn execute_script(
+    source: &str,
+    output: &mut impl Write,
+    errors: &mut impl Write,
+) -> io::Result<ExitCode> {
+    match Session::new().try_execute(&parse(source), |event| match event {
+        Event::Diagnostic(error) => {
+            diagnostic(source, &error, errors).map_err(|err| {
+                if err.kind() == io::ErrorKind::BrokenPipe {
+                    ScriptFailure::Diagnostic
+                } else {
+                    ScriptFailure::Write(err)
+                }
+            })?;
+            Err(ScriptFailure::Diagnostic)
+        }
+        event => render_event(source, event, output).map_err(ScriptFailure::Write),
+    }) {
+        Ok(()) => Ok(ExitCode::SUCCESS),
+        Err(ScriptFailure::Diagnostic) => Ok(ExitCode::FAILURE),
+        Err(ScriptFailure::Write(err)) => Err(err),
+    }
+}
+
 fn render(
     source: &str,
     program: &enzo::Program,
     session: &mut Session,
     output: &mut impl Write,
 ) -> io::Result<()> {
-    session.try_execute(program, |event| match event {
+    session.try_execute(program, |event| render_event(source, event, output))
+}
+
+fn render_event(source: &str, event: Event, output: &mut impl Write) -> io::Result<()> {
+    match event {
         Event::Value(value) | Event::Output(value) => writeln!(output, "{value}"),
         Event::Title(title) => writeln!(output, "{title}"),
         Event::Diagnostic(error) => diagnostic(source, &error, output),
-    })
+    }
 }
 
 fn diagnostic(source: &str, error: &Diagnostic, output: &mut impl Write) -> io::Result<()> {
