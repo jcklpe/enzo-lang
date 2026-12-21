@@ -14,7 +14,14 @@ fn values(session: &mut Session, source: &str) -> Vec<String> {
 fn expression_values_and_program_output_are_distinct() {
     let mut session = Session::new();
     let [mut output, mut results] = [Vec::new(), Vec::new()];
-    session.execute(&parse("print(\"ready\"); 6 * 7;"), |event| match event {
+    let program = parse(
+        r#"ready: (
+    "ready";
+    return(6 * 7);
+);
+ready();"#,
+    );
+    session.execute(&program, |event| match event {
         Event::Output(value) => output.push(value.to_string()),
         Event::Value(value) => results.push(value.to_string()),
         other => panic!("{other:?}"),
@@ -142,8 +149,14 @@ fn recursive_program_reports_a_diagnostic_and_the_session_can_continue() {
 #[test]
 fn host_output_error_unwinds_the_running_loop() {
     let mut session = Session::new();
-    let program = parse(r#"Loop, (print("tick")); "after";"#);
-    let error = session.try_execute(&program, |_| Err("output closed"));
+    let program = parse(r#"Loop, ("tick"); "after";"#);
+    let error = session.try_execute(&program, |event| match event {
+        Event::Output(value) => {
+            assert_eq!(value.to_string(), "\"tick\"");
+            Err("output closed")
+        }
+        other => panic!("{other:?}"),
+    });
     assert_eq!(error, Err("output closed"));
     assert_eq!(values(&mut session, "1;"), ["1"]);
 }

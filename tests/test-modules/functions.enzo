@@ -115,6 +115,12 @@ double(3);           // → 6
 
 // Function reference must use $, no parens:
 double;              // error: expected function reference (@) or function invocation ($)
+
+//= Equivalent function invocations as arguments
+adder($double);     // → 10
+adder($double());   // → 10
+adder(double());    // → 10
+
 //= Higher-order function: passing function as argument and using default argument
 apply: (
     param $function-arg:;

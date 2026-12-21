@@ -29,3 +29,8 @@ The completion rerun also matched both benchmark workloads' output before timing
 
 ## Rust development and the archived Python snapshot
 Python represents Enzo at `e95d72b`. Its runner uses the fixtures and goldens from that Git commit. Named arguments, required typed parameters, Empty and Typeless, and subsequent language changes belong to Rust's current suite.
+
+## Invocation and expression output
+- [x] Remove the Rust `print` builtin. Verify that a bare Text expression produces output and that calling an undefined `print` produces a diagnostic. The original Rust release build accepted the call.
+- [x] Apply the [function invocation rule](../../README.md#function-invocation) to arguments. The [function fixture](../../tests/test-modules/functions.enzo) verifies all three invocation forms and retains the existing reference case. The original Rust build passed a Function for `adder($double)` and failed the new comparison. Both corrected builds match the golden.
+- [x] Exercise host output through bare expressions in the Rust engine tests. Formatting, Clippy, all nine Rust tests, the generated combined suite, and all 30 standalone comparisons pass in debug and release.

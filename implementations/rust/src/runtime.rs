@@ -8,6 +8,7 @@ use crate::{
     },
     number::{Integer, Operation, format_decimal},
 };
+use EvalContext::{Argument, Demand, Preserve};
 
 #[derive(Clone, Debug)]
 pub struct Value(Data);
@@ -125,6 +126,13 @@ type Emit<'a> = dyn FnMut(Event) -> ControlFlow<()> + 'a;
 
 type Eval = Result<Data, Signal>;
 
+enum EvalContext {
+    Preserve,
+    Demand,
+    // Invoke bare functions while forwarding references stored in variables.
+    Argument,
+}
+
 impl Session {
     pub fn new() -> Self {
         Self::default()
@@ -161,7 +169,7 @@ impl Session {
             let event = match item {
                 Item::Title(title) => Event::Title(title.to_string()),
                 Item::Invalid(error) => Event::Diagnostic(error.clone()),
-                Item::Expression(expr) => match self.eval(expr, 0, true, emit) {
+                Item::Expression(expr) => match self.eval(expr, 0, Demand, emit) {
                     Ok(value) if value.is_empty() => continue,
                     Ok(value) => Event::Value(Value(value)),
                     Err(Signal::Error(mut error)) => {
@@ -287,7 +295,13 @@ impl Session {
         }
     }
 
-    fn eval(&mut self, expr: &Expr, scope: usize, demand: bool, emit: &mut Emit<'_>) -> Eval {
+    fn eval(
+        &mut self,
+        expr: &Expr,
+        scope: usize,
+        context: EvalContext,
+        emit: &mut Emit<'_>,
+    ) -> Eval {
         let span = expr.span;
         let error = |message| Diagnostic::runtime(span, message);
         let result = match &expr.kind {
@@ -324,7 +338,7 @@ impl Session {
                             Fragment::Expressions(expressions) => {
                                 for item in expressions {
                                     let value =
-                                        self.eval(item, scope, true, emit).map_err(|signal| {
+                                        self.eval(item, scope, Demand, emit).map_err(|signal| {
                                             match signal {
                                                 Signal::Error(_) => Signal::Error(error(
                                                     "parse error in interpolation",
@@ -353,7 +367,7 @@ impl Session {
             }
             E::Blueprint(fields) => Data::Blueprint("".into(), Rc::new(fields.clone())),
             E::Construct(base, supplied) => {
-                let blueprint = self.eval(base, scope, false, emit)?;
+                let blueprint = self.eval(base, scope, Preserve, emit)?;
                 return self.construct(blueprint, supplied, scope, span, emit);
             }
             E::VariantGroup {
@@ -404,7 +418,7 @@ impl Session {
                 for item in items {
                     match item {
                         ListItem::Entry(name, value) => {
-                            let value = self.eval(value, scope, false, emit)?;
+                            let value = self.eval(value, scope, Preserve, emit)?;
                             if name.as_ref().is_some_and(|name| {
                                 entries
                                     .iter()
@@ -430,7 +444,7 @@ impl Session {
                             .into());
                         }
                         ListItem::Spread(expr) => {
-                            let value = self.eval(expr, scope, true, emit)?;
+                            let value = self.eval(expr, scope, Demand, emit)?;
                             if matches!(expr.kind, E::Integer(_) | E::Decimal(_) | E::Text(_)) {
                                 entries.push(Entry {
                                     name: None,
@@ -450,7 +464,7 @@ impl Session {
             }
             E::Reference(target) => {
                 if matches!(target.kind, E::Function(_)) {
-                    return self.eval(target, scope, false, emit);
+                    return self.eval(target, scope, Preserve, emit);
                 }
                 let location = self.location(target, scope, emit)?;
                 let value = self.read(&location, span)?.clone();
@@ -466,9 +480,9 @@ impl Session {
                 self.capture(location.scope);
                 return Ok(Data::Reference(location));
             }
-            E::Force(target) => return self.eval(target, scope, true, emit),
+            E::Force(target) => return self.eval(target, scope, Demand, emit),
             E::Access(base, key) => {
-                let value = self.eval(base, scope, false, emit)?;
+                let value = self.eval(base, scope, Preserve, emit)?;
                 let value = self.deref(value, span)?;
                 let field = self.field(key, scope, span, emit)?;
                 if let (Data::Group(group), Field::Named(name)) = (&value, &field) {
@@ -501,30 +515,15 @@ impl Session {
                 }
             }
             E::Call(callee, args) => {
-                if matches!(&callee.kind, E::Name(name) if &**name == "print") {
-                    if let Some(name) = args.iter().find_map(|arg| arg.name.as_deref()) {
-                        return Err(unknown_named_argument(span, name).into());
-                    }
-                    for arg in args {
-                        let value = self.eval(&arg.value, scope, true, emit)?;
-                        emit_output(emit, value)?;
-                    }
-                    return Ok(Data::Void);
-                }
                 let callee = self.callee(callee, scope, emit)?;
                 let values = args
                     .iter()
                     .map(|arg| {
-                        self.eval(
-                            &arg.value,
-                            scope,
-                            matches!(arg.value.kind, E::Function(_)),
-                            emit,
-                        )
-                        .map(|value| CallArgument {
-                            name: arg.name.as_deref(),
-                            value,
-                        })
+                        self.eval(&arg.value, scope, Argument, emit)
+                            .map(|value| CallArgument {
+                                name: arg.name.as_deref(),
+                                value,
+                            })
                     })
                     .collect::<Result<Vec<_>, _>>()?;
                 return self.call(callee, values, None, span, emit);
@@ -534,7 +533,7 @@ impl Session {
                 value,
                 update,
             } => {
-                let mut value = self.eval(value, scope, false, emit)?;
+                let mut value = self.eval(value, scope, Preserve, emit)?;
                 if let (E::Name(name), Data::Blueprint(blueprint, fields)) = (&target.kind, &value)
                     && blueprint.is_empty()
                 {
@@ -546,11 +545,11 @@ impl Session {
                 self.store(target, value, scope, *update, emit)?;
                 return Ok(Data::Void);
             }
-            E::Return(value) => return Err(Signal::Return(self.eval(value, scope, true, emit)?)),
+            E::Return(value) => return Err(Signal::Return(self.eval(value, scope, Demand, emit)?)),
             E::Unary(Unary::Not, value) => {
-                Data::Boolean(!self.eval(value, scope, true, emit)?.truthy())
+                Data::Boolean(!self.eval(value, scope, Demand, emit)?.truthy())
             }
-            E::Unary(Unary::Negate, value) => match self.eval(value, scope, true, emit)? {
+            E::Unary(Unary::Negate, value) => match self.eval(value, scope, Demand, emit)? {
                 Data::Integer(number) => Data::Integer(number.negate()),
                 Data::Decimal(number) => Data::Decimal(-number),
                 _ => return Err(error("arithmetic requires Number atoms").into()),
@@ -558,10 +557,15 @@ impl Session {
             E::Binary(op, left, right) => {
                 let type_match = matches!(op, Binary::Equal | Binary::Unequal)
                     && matches!(&right.kind, E::Name(name) if &**name == "Function");
-                let left = self.eval(left, scope, !type_match, emit)?;
+                let left = self.eval(
+                    left,
+                    scope,
+                    if type_match { Preserve } else { Demand },
+                    emit,
+                )?;
                 let left = self.deref(left, span)?;
                 if *op == Binary::And && matches!(left, Data::Blueprint(..)) {
-                    let right = self.eval(right, scope, false, emit)?;
+                    let right = self.eval(right, scope, Preserve, emit)?;
                     return compose(left, right, span).map_err(Into::into);
                 }
                 if matches!(op, Binary::And) && !left.truthy() {
@@ -570,7 +574,7 @@ impl Session {
                 if matches!(op, Binary::Or) && left.truthy() {
                     return Ok(Data::Boolean(true));
                 }
-                let right = self.eval(right, scope, true, emit)?;
+                let right = self.eval(right, scope, Demand, emit)?;
                 return binary(*op, left, right, span).map_err(Into::into);
             }
             E::Destructure {
@@ -618,13 +622,13 @@ impl Session {
             }
             E::Pipeline(input, stage) => return self.pipeline(input, stage, scope, span, emit),
         };
-        if demand {
-            let result = self.deref(result, span)?;
-            if matches!(result, Data::Function(_) | Data::Method(..)) {
-                self.call(result, Vec::new(), None, span, emit)
-            } else {
-                Ok(result)
-            }
+        let result = match context {
+            Preserve => return Ok(result),
+            Demand => self.deref(result, span)?,
+            Argument => result,
+        };
+        if matches!(result, Data::Function(_) | Data::Method(..)) {
+            self.call(result, Vec::new(), None, span, emit)
         } else {
             Ok(result)
         }
@@ -657,7 +661,7 @@ impl Session {
             self.lookup(scope, name)
                 .ok_or_else(|| Diagnostic::runtime(expr.span, "undefined variable"))?
         } else {
-            self.eval(expr, scope, false, emit)?
+            self.eval(expr, scope, Preserve, emit)?
         };
         Ok(self.deref(value, expr.span)?)
     }
@@ -670,7 +674,7 @@ impl Session {
         span: Span,
         emit: &mut Emit<'_>,
     ) -> Eval {
-        let value = self.eval(input, scope, true, emit)?;
+        let value = self.eval(input, scope, Demand, emit)?;
         if let E::Function(function) = &stage.kind {
             if function.body.iter().any(|expr| {
                 matches!(
@@ -723,7 +727,7 @@ impl Session {
         };
         let frame = self.child(scope);
         self.scope_mut(frame).values.insert("$this".into(), value);
-        let result = self.eval(stage, frame, true, emit);
+        let result = self.eval(stage, frame, Demand, emit);
         self.finish_scope(frame);
         result
     }
@@ -776,8 +780,8 @@ impl Session {
             let value = match (supplied, &declaration) {
                 (None, Some(declaration)) => Data::Empty(Some(declaration.clone())),
                 (supplied, declaration) => {
-                    let value =
-                        self.eval(supplied.unwrap_or(default), scope, supplied.is_some(), emit)?;
+                    let context = if supplied.is_some() { Demand } else { Preserve };
+                    let value = self.eval(supplied.unwrap_or(default), scope, context, emit)?;
                     if let Some(declaration) = declaration {
                         let actual = self.deref(value.clone(), span)?;
                         if actual.is_empty() && !matches!(value, Data::Reference(_)) {
@@ -913,7 +917,7 @@ impl Session {
                     arg
                 }
                 (None, ParameterValue::Default(default)) => {
-                    self.eval(default, scope, true, emit)?
+                    self.eval(default, scope, Demand, emit)?
                 }
                 (None, _) => {
                     return Err(Diagnostic::runtime(span, "missing necessary params").into());
@@ -987,7 +991,7 @@ impl Session {
     ) -> Eval {
         let mut last = Data::Void;
         for (i, stmt) in function.body.iter().enumerate() {
-            let value = self.eval(stmt, scope, true, emit)?;
+            let value = self.eval(stmt, scope, Demand, emit)?;
             if !matches!(value, Data::Void)
                 && (show_last || function.multiline || i + 1 < function.body.len())
             {
@@ -1008,7 +1012,7 @@ impl Session {
         {
             return Ok(Data::Void);
         }
-        self.eval(condition, scope, true, emit)
+        self.eval(condition, scope, Demand, emit)
     }
 
     fn conditional(
@@ -1068,7 +1072,7 @@ impl Session {
         };
         let cached_source = if let Loop::For { source, .. } = kind {
             if source_location.is_none() {
-                Some(self.eval(source, scope, true, emit)?)
+                Some(self.eval(source, scope, Demand, emit)?)
             } else {
                 None
             }
@@ -1160,7 +1164,7 @@ impl Session {
         emit: &mut Emit<'_>,
     ) -> Result<(), Signal> {
         let span = source.span;
-        let value = self.eval(source, scope, true, emit)?;
+        let value = self.eval(source, scope, Demand, emit)?;
         let entries = match value {
             Data::List(entries) | Data::Instance(_, entries) => entries,
             _ => return Err(Diagnostic::runtime(span, "expected a List to destructure").into()),
@@ -1260,7 +1264,7 @@ impl Session {
             let slot = updated
                 .get_mut(index)
                 .ok_or_else(|| Diagnostic::runtime(span, "destructure count mismatch"))?;
-            let value = self.eval(value, scope, false, emit)?;
+            let value = self.eval(value, scope, Preserve, emit)?;
             slot.value = if let Some(declaration) = &slot.declaration {
                 let actual = self.deref(value.clone(), span)?;
                 checked_assignment(self, &slot.value, value, &actual, Some(declaration), span)?
@@ -1287,7 +1291,7 @@ impl Session {
         match key {
             Key::Name(name) => Ok(Field::Named(name.clone())),
             Key::Index(index) => Ok(Field::Position(*index)),
-            Key::Computed(expr) => match self.eval(expr, scope, true, emit)? {
+            Key::Computed(expr) => match self.eval(expr, scope, Demand, emit)? {
                 Data::Integer(number) => Ok(Field::Position(number.to_usize().unwrap_or(0))),
                 Data::Text(_) => Err(Diagnostic::runtime(span, "can't use text as index").into()),
                 _ => Err(Diagnostic::runtime(span, "List index must be an integer").into()),

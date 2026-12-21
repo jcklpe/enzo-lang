@@ -10,7 +10,7 @@ cargo build --locked --release
 ./target/release/enzo
 ```
 
-The library exposes `parse` and a persistent `Session`. A host can handle evaluated values, explicit output, test titles, and diagnostics separately. It can stop execution if writing an event fails. The file CLI resolves `@include` paths relative to the file that contains them. See the [active spike](../../docs/active-spikes/rust-interpreter.md) for compatibility decisions.
+The library exposes `parse` and a persistent `Session`. A host can handle top-level results, output from expressions inside blocks, test titles, and diagnostics separately. It can stop execution if writing an event fails. The file CLI resolves `@include` paths relative to the file that contains them. See the [active spike](../../docs/active-spikes/rust-interpreter.md) for compatibility decisions.
 
 ## Verification
 Run these checks from this directory.

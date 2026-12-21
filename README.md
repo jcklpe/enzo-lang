@@ -270,7 +270,7 @@ In Enzo, parentheses always create a function atom.
 
 If a function atom appears in a context that requires its value immediately (such as a top-level statement, an arithmetic operation, string interpolation, or as a value in a return statement), it is immediately invoked. If a function atom is bound to a keyname or stored in a list, it is stored as a function object and invoked when called. This is called demand-driven function atom evaluation.
 
-A plain inline `(...)` argument runs before the call and supplies its result as the argument. Use `@(...)` to pass the inline function itself so the receiving function can invoke it.
+Arguments are evaluated before the receiving function runs. For a function bound to `work`, the invocations `$work`, `$work()`, and `work()` all supply its result when used as arguments. A plain inline `(...)` also runs before the call. Use `@work` or `@(...)` to pass a function reference.
 
 Demanded:
 - **Explicit invocation:**

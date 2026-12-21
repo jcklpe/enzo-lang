@@ -62,6 +62,11 @@ error: missing necessary params
 error: expected function reference (@) or function invocation ($)
 	double;              // error: expected function reference (@) or function invocation ($)
 
+//= Equivalent function invocations as arguments
+10
+10
+10
+
 //= Higher-order function: passing function as argument and using default argument
 8
 14
