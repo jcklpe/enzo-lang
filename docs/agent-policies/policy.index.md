@@ -9,7 +9,7 @@ Kernel records are frozen copies from Project Workflows provider `79dddf9742c282
 | ADOPT-POLICIES | [Adopt agent policies explicitly](_ADOPT-POLICIES-require-explicit-adoption.md) | kernel | Agent treatment of policy obligations, skill procedures and local policy decisions. | adopted | 2026-11-02 |
 | PRESERVE-IDENTITY | [Preserve obligation identity](_PRESERVE-IDENTITY-retain-meaning-and-history.md) | kernel | Agent continuity, dependency impact and retirement of policy identities. | adopted | 2026-11-02 |
 | RESOLVE-DEPENDENCIES | [Resolve prerequisites before loading](_RESOLVE-DEPENDENCIES-load-prerequisites-once.md) | kernel | Agent discovery and loading of applicable adopted policy prerequisites. | adopted | 2026-11-02 |
-| PRESERVE-EXPLORATION | [Preserve exploratory intent](PRESERVE-EXPLORATION-preserve-exploratory-intent.md) | operational | Enzo language design, retained roadmap and syntax explorations. | adopted | 2026-11-02 |
+| PRESERVE-EXPLORATION | [Preserve exploratory intent](PRESERVE-EXPLORATION-preserve-exploratory-intent.md) | operational | Enzo language design and implementation, retained roadmap and syntax explorations. | adopted | 2026-12-20 |
 | PRESERVE-WORK | [Preserve concurrent work and Git boundaries](PRESERVE-WORK-preserve-concurrent-work-and-git-boundaries.md) | operational | Agent edits and local checkpoints in this Enzo checkout. | adopted | 2026-11-02 |
 | VALIDATE-CHANGES | [Validate changes with their owning instructions](VALIDATE-CHANGES-validate-changes-with-their-owning-instructions.md) | operational | Validation and prose edits for Enzo documentation, workflows and code. | adopted | 2026-11-02 |
 <!-- agent-policies:end -->

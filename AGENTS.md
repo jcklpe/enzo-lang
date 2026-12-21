@@ -27,3 +27,5 @@ Get Aslan's explicit approval before changing a test case or golden file, includ
 
 ## Changes and validation
 Follow [Preserve concurrent work and Git boundaries](docs/agent-policies/PRESERVE-WORK-preserve-concurrent-work-and-git-boundaries.md) and [Validate changes with their owning instructions](docs/agent-policies/VALIDATE-CHANGES-validate-changes-with-their-owning-instructions.md).
+
+For changes to Enzo’s parser or evaluator, cite the language reference for the affected behavior, review the diff for newly accepted syntax or builtins, and verify a minimal example through the CLI. For a behavior fix, show that the example fails before the fix and passes afterward.
