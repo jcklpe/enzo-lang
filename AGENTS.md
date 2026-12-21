@@ -25,6 +25,8 @@ Follow the [collaborator setup guide](project-workflows/README.md#join-an-existi
 ## Tests and golden files
 Get Aslan's explicit approval before changing a test case or golden file, including corrections to stale or invalid expectations. Use the [Python interpreter instructions](implementations/python/AGENTS.md) when working on that implementation or running its tests.
 
+Follow the [test placement policy](docs/agent-policies/VALIDATE-CHANGES-validate-changes-with-their-owning-instructions.md#test-at-the-interface-that-promises-the-behavior) when choosing between the shared Enzo suite and Rust library tests.
+
 ## Changes and validation
 Follow [Preserve concurrent work and Git boundaries](docs/agent-policies/PRESERVE-WORK-preserve-concurrent-work-and-git-boundaries.md) and [Validate changes with their owning instructions](docs/agent-policies/VALIDATE-CHANGES-validate-changes-with-their-owning-instructions.md).
 

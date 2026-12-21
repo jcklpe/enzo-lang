@@ -11,5 +11,5 @@ Kernel records are frozen copies from Project Workflows provider `79dddf9742c282
 | RESOLVE-DEPENDENCIES | [Resolve prerequisites before loading](_RESOLVE-DEPENDENCIES-load-prerequisites-once.md) | kernel | Agent discovery and loading of applicable adopted policy prerequisites. | adopted | 2026-11-02 |
 | PRESERVE-EXPLORATION | [Preserve exploratory intent](PRESERVE-EXPLORATION-preserve-exploratory-intent.md) | operational | Enzo language design and implementation, retained roadmap and syntax explorations. | adopted | 2026-12-20 |
 | PRESERVE-WORK | [Preserve concurrent work and Git boundaries](PRESERVE-WORK-preserve-concurrent-work-and-git-boundaries.md) | operational | Agent edits and local checkpoints in this Enzo checkout. | adopted | 2026-11-02 |
-| VALIDATE-CHANGES | [Validate changes with their owning instructions](VALIDATE-CHANGES-validate-changes-with-their-owning-instructions.md) | operational | Validation and prose edits for Enzo documentation, workflows and code. | adopted | 2026-11-02 |
+| VALIDATE-CHANGES | [Validate changes with their owning instructions](VALIDATE-CHANGES-validate-changes-with-their-owning-instructions.md) | operational | Validation, test placement, and prose edits for Enzo documentation, workflows, and code. | adopted | 2026-12-21 |
 <!-- agent-policies:end -->
